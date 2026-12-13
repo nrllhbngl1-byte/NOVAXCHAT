@@ -1,0 +1,84 @@
+{
+  "users": [
+    {
+      "id": "857dce1b-9c3d-48e5-b6ec-0ea67c19b9f9",
+      "username": "ZoRBeY",
+      "passwordHash": "3bc88608f37220df51e3fa483abbeffa:bf8b181c3cc9ee7fe23c37b0a5377c7fc315baeea926ab8764ab339577d330760317f3debcde21ebfc9545a733233126e6c8abcba3d536432ac6da03a1274a7a",
+      "role": "Kurucu",
+      "banned": false,
+      "muted": false,
+      "sessionToken": "a31624ae7d92c9acbaf42d1db09ad89fda4911ece42d8d53",
+      "createdAt": "2026-12-13T20:09:19.620Z"
+    },
+    {
+      "id": "2228ee8e-8493-46b1-a275-0d2f9a46c929",
+      "username": "Merhabasohbet",
+      "passwordHash": "fd3134320db461b7126ef73687d77c4f:afe6eb576e2c26d40f2c823b0bf6adffaf42078342bcac376ae1d7ed4f7b98fed233edaa87fc4be9ec6b1899c8ec3255ef677eb8c33e9e9911c26b4a040899c4",
+      "role": "Misafir Üye",
+      "banned": false,
+      "muted": false,
+      "sessionToken": "538ccd59f4ea3e2be76365e641bc4320adca698633fd0811",
+      "createdAt": "2026-12-13T20:13:07.637Z"
+    },
+    {
+      "id": "a41d05aa-9652-4428-b9f9-afd1224e33e4",
+      "username": "deneme12",
+      "passwordHash": "766ddb02e738c4b13c9b17679d8a0b59:a350e5dfafaef22973353210df4c69283513a566ec1ef34c839419cfef684d35ed919f944119724515fd21308e7a328508d8518045d0df81cc998cfb80414243",
+      "role": "Misafir Üye",
+      "banned": false,
+      "muted": false,
+      "sessionToken": "b9ad55ef07aaf57c9036bf5438348311401630eefa524d24",
+      "createdAt": "2026-12-13T20:25:52.898Z"
+    },
+    {
+      "id": "8402c10d-5b1e-43a4-99e9-eeebe6fc0a8b",
+      "username": "Oktay",
+      "passwordHash": "b62d418a4f2af8de2504b8991a7417dc:6db85d41f6e1f60d88c7a0ca89d1b5765d6c02ce4a98e21e259ce3a454e60e97a2f85ba5dc3275ace257776ac1d84bf81cd7ffe007c25167b346779370f782bd",
+      "role": "Misafir Üye",
+      "banned": false,
+      "muted": false,
+      "sessionToken": "72f3dd3c03a26bea35e7c46f02ec8cb78b659d01de452601",
+      "createdAt": "2026-12-13T20:27:40.937Z"
+    },
+    {
+      "id": "e22a94a2-2ae4-48d0-a404-0eb256cd2330",
+      "username": "dasdas",
+      "passwordHash": "01fc1071740ccfaeee8f883db1c6d8ed:cc217086216efa31cdcee24b1185203597897d24064801bd4560c44dde9a9f5d622a8afb19400a4f927e4d0708a8bc638541725cf352a706da7b81e0766e92b1",
+      "role": "Misafir Üye",
+      "banned": false,
+      "muted": false,
+      "sessionToken": "481f46367133ef928e31a43cda324d487bde35d31d556d49",
+      "createdAt": "2026-12-13T20:28:18.202Z"
+    },
+    {
+      "id": "4c5f45fe-6fc6-4c83-bf5c-ed393f31ab78",
+      "username": "ali",
+      "passwordHash": "25e6984c67a6b67d95ce5e43180281cd:b50beb02ef68a07cb90ef46f80856d5c0e93f111f6e997df288757d6b7d9cbb13b72902c8d56b5180aa7f56d201f019781e8486b7e8c99d4a355a6f6487e0655",
+      "role": "Misafir Üye",
+      "banned": false,
+      "muted": false,
+      "sessionToken": "1a4c7454100cc73d6ee3745be1665fd9cb9fb89c6ad47553",
+      "createdAt": "2026-12-13T20:29:25.272Z"
+    },
+    {
+      "id": "b7d15950-98f5-41f4-b47b-eb5b377ebdaf",
+      "username": "ahmet",
+      "passwordHash": "ac7eea7eb99c8485a19b1cd391251f16:9aa8f3d44857cf598529f937b0c51d883b4ae6e7d4bb4b76d350fa5601fe5de0d27fdf10af5556663e6887dc22ce70237c6c6d6d1d9486611bcefd38d06949a1",
+      "role": "Misafir Üye",
+      "banned": false,
+      "muted": false,
+      "sessionToken": "dd639ca2f251884ed52d7fa23f1b6e5302751763fc03998b",
+      "createdAt": "2026-12-13T20:29:26.418Z"
+    },
+    {
+      "id": "c49cf21c-2882-4748-b3a9-7ff510357183",
+      "username": "asdasd",
+      "passwordHash": "dc07d51e8a050c8f43ded810d36ba114:3d928c16395a60b9a8b12f748ff8cecea59ef50afbd8621105363cae6b7f442bc3c8013e1147f4d448436a7399747ee1bd679ac2ff992a43413bf0781b94f6cc",
+      "role": "Misafir Üye",
+      "banned": false,
+      "muted": false,
+      "sessionToken": "6b69cd3f5d03d1bac1e773ba741ee55dbc0c35a730bacc91",
+      "createdAt": "2026-12-13T20:39:18.454Z"
+    }
+  ]
+}
