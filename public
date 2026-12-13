@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakyChat — Canlı Sohbet, Ses &amp; Ortak Deneyim</title>
+  <style>
+    :root {
+      --bg-surface: #070b14;
+      --bg-panel: #0e1525;
+      --bg-card: #162036;
+      --bg-elevated: #1c2944;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(148, 163, 184, 0.16);
+      --accent: #6366f1;
+      --accent-secondary: #22d3ee;
+      --accent-hover: #4f46e5;
+      --danger: #f43f5e;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* CANLI MODERN GİRİŞ EKRANI */
+    .auth-wrapper {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 45%),
+        radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--accent-secondary) 24%, transparent), transparent 48%),
+        var(--bg-surface);
+    }
+
+    .auth-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      opacity: 0.45;
+      animation: floatOrb 9s ease-in-out infinite alternate;
+    }
+
+    .auth-orb.one {
+      width: 320px;
+      height: 320px;
+      top: -80px;
+      left: -60px;
+      background: var(--accent);
+    }
+
+    .auth-orb.two {
+      width: 280px;
+      height: 280px;
+      bottom: -70px;
+      right: -50px;
+      background: var(--accent-secondary);
+      animation-delay: -4s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, 20px) scale(1.08); }
+    }
+
+    .auth-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      background: color-mix(in srgb, var(--bg-panel) 84%, transparent);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-showcase {
+      padding: 36px 32px;
+      background:
+        linear-gradient(155deg, color-mix(in srgb, var(--accent) 24%, transparent), transparent 65%),
+        color-mix(in srgb, var(--bg-card) 65%, transparent);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      color: var(--text-main);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .hero-title {
+      font-size: 2.05rem;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 14px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .feature-chip {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+      border: 1px solid var(--border-color);
+      font-size: 0.82rem;
+    }
+
+    .feature-chip strong {
+      display: block;
+      font-size: 0.86rem;
+      margin-bottom: 2px;
+    }
+
+    .feature-chip span {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .auth-card {
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: #fff;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 10px;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-color);
+    }
+
+    .auth-error {
+      margin-top: 12px;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+    }
+
+    /* ANA SOHBET DÜZENİ */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 300px 1fr 315px;
+      grid-template-rows: 64px 1fr;
+      height: 100vh;
+    }
+
+    .topbar {
+      grid-column: 1 / -1;
+      background: color-mix(in srgb, var(--bg-panel) 90%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .role-badge {
+      font-size: 0.73rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .btn-ghost.active-stream {
+      background: color-mix(in srgb, var(--success) 22%, var(--bg-card));
+      border-color: var(--success);
+      color: #a7f3d0;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    /* SOL ALT KONUŞMA & EL KALDIRMA DOCKU */
+    .left-talk-dock {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-color);
+      background: color-mix(in srgb, var(--bg-card) 82%, var(--bg-panel));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .talk-timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .talk-timer-pill {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      color: var(--text-main);
+    }
+
+    .talk-timer-pill.speaking {
+      background: color-mix(in srgb, var(--success) 22%, transparent);
+      border-color: var(--success);
+      color: #a7f3d0;
+    }
+
+    .talk-timer-pill.warning {
+      background: color-mix(in srgb, var(--warning) 22%, transparent);
+      border-color: var(--warning);
+      color: #fde68a;
+    }
+
+    .talk-main-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 32%, transparent);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .talk-main-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .talk-main-btn.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+    }
+
+    .hand-raise-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .hand-raise-btn:hover {
+      border-color: var(--warning);
+      background: var(--bg-elevated);
+    }
+
+    .hand-raise-btn.raised {
+      background: color-mix(in srgb, var(--warning) 22%, var(--bg-card));
+      border-color: var(--warning);
+      color: #fde68a;
+    }
+
+    .hand-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--warning) 22%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent);
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    .rightbar {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-color);
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .room-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .room-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .room-btn:hover {
+      border-color: var(--border-color);
+      background: var(--bg-elevated);
+    }
+
+    .room-btn.active {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, var(--bg-card)), var(--bg-card));
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .room-creator-box, .music-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mixer-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0;
+      padding: 8px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--bg-panel) 75%, transparent);
+      border: 1px solid var(--border-color);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .file-label {
+      display: block;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px dashed var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 0.79rem;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: border-color 0.2s ease;
+    }
+
+    .file-label:hover {
+      border-color: var(--accent);
+    }
+
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 10%, transparent), transparent 45%),
+        var(--bg-surface);
+      min-height: 0;
+    }
+
+    .chat-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+      flex-wrap: wrap;
+    }
+
+    .media-strip {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      align-items: center;
+    }
+
+    .video-tile {
+      min-width: 175px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px;
+      font-size: 0.78rem;
+    }
+
+    .video-tile video {
+      width: 100%;
+      height: 106px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #020617;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 14px;
+      max-width: 76%;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .msg-card.self {
+      align-self: flex-end;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, var(--bg-panel)), var(--bg-card));
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .msg-author {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .sys-msg {
+      text-align: center;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+      align-self: center;
+    }
+
+    .composer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      display: flex;
+      gap: 10px;
+    }
+
+    .composer input {
+      flex: 1;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .composer input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    .composer button {
+      padding: 0 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .user-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+
+    .user-item.hand-raised-card {
+      border-color: color-mix(in srgb, var(--warning) 60%, var(--border-color));
+    }
+
+    .user-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .user-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .user-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .mini-btn {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    /* MODALLAR */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 660px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .theme-presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .color-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+
+    .color-box input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dm-log {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .auth-shell {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+      }
+
+      .auth-showcase {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 24px 22px;
+      }
+
+      .hero-title {
+        font-size: 1.6rem;
+      }
+
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: 64px auto 1fr auto;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .sidebar, .rightbar {
+        border: none;
+        border-bottom: 1px solid var(--border-color);
+        max-height: 380px;
+      }
+
+      .chat-main {
+        min-height: 55vh;
+      }
+
+      .color-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- CANLI MODERN GİRİŞ EKRANI -->
+  <div id="authView" class="auth-wrapper">
+    <div class="auth-orb one"></div>
+    <div class="auth-orb two"></div>
+
+    <div class="auth-shell">
+      <section class="auth-showcase">
+        <div>
+          <div class="hero-pill">
+            <span class="pulse-dot"></span>
+            <span>Canlı Bağlantı Hazır • Gerçek Zamanlı Alan</span>
+          </div>
+          <h1 class="hero-title">Arkadaşlarınla <span>Anlık</span> Sohbet Et &amp; Paylaş</h1>
+          <p class="hero-desc">
+            Özel odalar aç, birebir mesajlaş, sol alttaki konuşma butonuyla 5 dakikalık mikrofon sırası al,
+            el kaldır ve canlı müzik yayını yap. İlk kayıt olan hesap otomatik olarak <strong>Kurucu</strong> yetkisiyle başlar.
+          </p>
+
+          <div class="feature-grid">
+            <div class="feature-chip">
+              <strong>5 Dakika Mikrofon</strong>
+              <span>Sol alttan konuşma sırası</span>
+            </div>
+            <div class="feature-chip">
+              <strong>El Kaldırma Sistemi</strong>
+              <span>Sıra iste ve listede görün</span>
+            </div>
+            <div class="feature-chip">
+              <strong>Mikrofon + Müzik Yayını</strong>
+              <span>Ses mikseri ile canlı DJ modu</span>
+            </div>
+            <div class="feature-chip">
+              <strong>Canlı Temalar &amp; Panel</strong>
+              <span>Renk özelleştirme ve moderasyon</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="user-sub">
+          Kayıtlı hesapların şifreli olarak saklanır veya tek tıkla misafir olarak katılabilirsin.
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-title">Hesabına Bağlan</div>
+        <div class="auth-subtitle">Kullanıcı adı ve şifrenle giriş yap, kayıt ol veya misafir gir.</div>
+
+        <div class="tabs">
+          <button id="tabLogin" class="tab-btn active" type="button">Giriş Yap</button>
+          <button id="tabRegister" class="tab-btn" type="button">Kayıt Ol</button>
+        </div>
+
+        <form id="authForm">
+          <div class="field">
+            <label for="authUsername">Kullanıcı Adı</label>
+            <input id="authUsername" type="text" maxlength="24" required placeholder="örnek: ahmet" />
+          </div>
+          <div id="passwordField" class="field">
+            <label for="authPassword">Şifre</label>
+            <input id="authPassword" type="password" minlength="4" required placeholder="En az 4 karakter" />
+          </div>
+          <button id="authSubmitBtn" class="btn-primary" type="submit">Giriş Yap</button>
+          <div class="auth-divider">VEYA</div>
+          <button id="guestEnterBtn" class="btn-ghost" style="width: 100%; padding: 11px;" type="button">
+            Kayıt Olmadan Misafir Gir
+          </button>
+          <div id="authError" class="auth-error hidden"></div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- ANA SOHBET EKRANI -->
+  <div id="chatView" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo">
+          <span class="brand-dot"></span>
+          <span>SpeakyChat</span>
+        </div>
+        <span id="currentUserLabel" style="font-size: 0.85rem; color: var(--text-muted);"></span>
+        <span id="currentRoleBadge" class="role-badge">Misafir Üye</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="toggleMicBtn" class="btn-ghost" type="button">Mikrofon: Kapalı</button>
+        <button id="toggleCamBtn" class="btn-ghost" type="button">Kamera: Kapalı</button>
+        <button id="shuffleRoomBtn" class="btn-ghost" type="button">Rastgele Oda</button>
+        <button id="openThemeBtn" class="btn-ghost" type="button">Temalar</button>
+        <button id="openAdminBtn" class="btn-ghost hidden" type="button">Yönetim Paneli</button>
+        <button id="logoutBtn" class="btn-danger" type="button">Çıkış</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+        <div class="section-title">Odalar</div>
+        <div class="room-list" id="roomList">
+          <button class="room-btn active" data-room="genel" type="button"><span># genel</span><span class="user-sub">Açık</span></button>
+          <button class="room-btn" data-room="sohbet" type="button"><span># sohbet</span><span class="user-sub">Açık</span></button>
+          <button class="room-btn" data-room="oyun" type="button"><span># oyun</span><span class="user-sub">Açık</span></button>
+          <button class="room-btn" data-room="muzik" type="button"><span># muzik</span><span class="user-sub">Açık</span></button>
+        </div>
+
+        <div class="room-creator-box">
+          <div class="section-title">Özel / Şifreli Oda</div>
+          <div class="field" style="margin-bottom: 8px;">
+            <input id="customRoomName" type="text" maxlength="32" placeholder="Oda adı (ör. ozel-grup)" />
+          </div>
+          <div class="field" style="margin-bottom: 8px;">
+            <input id="customRoomPass" type="text" maxlength="24" placeholder="Şifre (opsiyonel)" />
+          </div>
+          <button id="joinCustomRoomBtn" class="btn-primary" style="padding: 9px 12px; font-size: 0.84rem;" type="button">
+            Odaya Katıl / Oluştur
+          </button>
+        </div>
+
+        <div class="music-box">
+          <div class="section-title">
+            <span>Mikrofon + Müzik Yayını</span>
+            <span id="djBadge" class="user-sub">Hazır</span>
+          </div>
+
+          <label class="file-label" for="localMusicFile">
+            Cihazdan Müzik Seç (MP3 / WAV / OGG)
+          </label>
+          <input id="localMusicFile" type="file" accept="audio/*" class="hidden" />
+
+          <div class="field" style="margin-bottom: 8px;">
+            <input id="musicUrlInput" type="url" placeholder="veya MP3 URL yapıştır..." />
+          </div>
+
+          <audio id="sharedAudioPlayer" controls crossorigin="anonymous" style="width: 100%; height: 32px; margin-bottom: 6px;"></audio>
+
+          <div class="mixer-sliders">
+            <div class="slider-row">
+              <span>Mikrofon Sesi: <strong id="micVolLabel">100%</strong></span>
+              <input id="micGainSlider" type="range" min="0" max="150" value="100" />
+            </div>
+            <div class="slider-row">
+              <span>Müzik Sesi (Yayına Giden): <strong id="musicVolLabel">75%</strong></span>
+              <input id="musicGainSlider" type="range" min="0" max="150" value="75" />
+            </div>
+          </div>
+
+          <button id="micMusicBroadcastBtn" class="btn-primary" style="padding: 9px 12px; font-size: 0.82rem; margin-bottom: 6px;" type="button">
+            Mikrofonla Müzik Yayınını Başlat
+          </button>
+
+          <div style="display: flex; gap: 6px;">
+            <button id="musicSyncPlayBtn" class="mini-btn" style="flex: 1;" type="button">URL Herkese Oynat</button>
+            <button id="musicSyncPauseBtn" class="mini-btn" style="flex: 1;" type="button">Duraklat</button>
+          </div>
+
+          <div id="musicStatusText" class="user-sub" style="margin-top: 7px;">
+            Parça seçip mikrofon yayınıyla sesini müzikle birleştirebilirsin.
+          </div>
+        </div>
+      </div>
+
+      <!-- SOL ALT KONUŞMA BUTONU VE EL KALDIRMA ALANI -->
+      <div class="left-talk-dock">
+        <div class="talk-timer-row">
+          <span id="talkDockStatus">Süre Hakkı</span>
+          <span id="talkTimerBadge" class="talk-timer-pill">05:00</span>
+        </div>
+        <button id="leftTalkBtn" class="talk-main-btn" type="button">
+          <span>🎙️ Konuşmak İçin Bas</span>
+        </button>
+        <button id="raiseHandBtn" class="hand-raise-btn" type="button">
+          ✋ Mikrofon İçin El Kaldır
+        </button>
+      </div>
+    </aside>
+
+    <main class="chat-main">
+      <div class="chat-header">
+        <div>
+          <strong id="roomTitle"># genel</strong>
+          <span id="roomLockBadge" class="user-sub" style="margin-left: 8px;"></span>
+          <span id="muteStatusLabel" style="margin-left: 8px; font-size: 0.8rem; color: #fda4af;"></span>
+        </div>
+        <span id="connectionStatus" style="font-size: 0.8rem; font-weight: 600; color: var(--success);">Bağlı</span>
+      </div>
+
+      <div id="mediaStrip" class="media-strip hidden"></div>
+
+      <div id="messages" class="messages"></div>
+
+      <form id="messageForm" class="composer">
+        <input id="messageInput" type="text" maxlength="1000" placeholder="Mesajını yaz..." autocomplete="off" />
+        <button type="submit">Gönder</button>
+      </form>
+    </main>
+
+    <aside class="rightbar">
+      <div class="section-title">Çevrimiçi Kullanıcılar (<span id="onlineCount">0</span>)</div>
+      <div id="onlineUsersList"></div>
+    </aside>
+  </div>
+
+  <!-- TEMALAR MODALI -->
+  <div id="themeModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Temalar ve Sistem Renkleri</h3>
+        <button id="closeThemeBtn" class="mini-btn" type="button">Kapat</button>
+      </div>
+
+      <div class="section-title">Hazır Temalar</div>
+      <div class="theme-presets">
+        <button class="preset-btn active" data-preset="midnight" data-accent="#6366f1" data-surface="#070b14" data-panel="#0e1525" type="button">
+          <strong>Gece Mavisi</strong><br />
+          <span class="user-sub">İndigo vurgu</span>
+        </button>
+        <button class="preset-btn" data-preset="emerald" data-accent="#10b981" data-surface="#05130f" data-panel="#0a201a" type="button">
+          <strong>Zümrüt</strong><br />
+          <span class="user-sub">Koyu yeşil ton</span>
+        </button>
+        <button class="preset-btn" data-preset="crimson" data-accent="#f43f5e" data-surface="#14070c" data-panel="#210c14" type="button">
+          <strong>Kızıl Gece</strong><br />
+          <span class="user-sub">Bordo &amp; mercan</span>
+        </button>
+        <button class="preset-btn" data-preset="amber" data-accent="#f59e0b" data-surface="#140f06" data-panel="#21190b" type="button">
+          <strong>Kehribar</strong><br />
+          <span class="user-sub">Sıcak altın ton</span>
+        </button>
+      </div>
+
+      <div class="section-title">Özel Renk Seçimi</div>
+      <div class="color-grid">
+        <div class="color-box">
+          <label for="accentColorInput">Vurgu Rengi</label>
+          <input id="accentColorInput" type="color" value="#6366f1" />
+        </div>
+        <div class="color-box">
+          <label for="surfaceColorInput">Arka Plan Rengi</label>
+          <input id="surfaceColorInput" type="color" value="#070b14" />
+        </div>
+        <div class="color-box">
+          <label for="panelColorInput">Panel Rengi</label>
+          <input id="panelColorInput" type="color" value="#0e1525" />
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button id="applyThemeBtn" class="btn-primary" style="width: auto; padding: 10px 18px;" type="button">
+          Temayı Uygula
+        </button>
+      </div>
+      <div id="themePermissionNote" class="user-sub" style="margin-top: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- YÖNETİM PANELİ MODALI -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Yönetim Paneli</h3>
+        <button id="closeAdminBtn" class="mini-btn" type="button">Kapat</button>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color);">
+        <div>
+          <strong>Oda Erişim Kilidi</strong>
+          <div class="user-sub">Aktifken yalnızca Kurucu ve Yönetici odalara girebilir.</div>
+        </div>
+        <button id="toggleRoomLockBtn" class="btn-ghost" type="button">Kilidi Aç/Kapat</button>
+      </div>
+
+      <div class="section-title">Kayıtlı Hesaplar</div>
+      <div id="adminAccountsList"></div>
+    </div>
+  </div>
+
+  <!-- BİREBİR ÖZEL MESAJ (DM) MODALI -->
+  <div id="dmModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-head">
+        <h3 id="dmModalTitle">Özel Mesaj</h3>
+        <button id="closeDmBtn" class="mini-btn" type="button">Kapat</button>
+      </div>
+      <div id="dmLog" class="dm-log"></div>
+      <form id="dmForm" style="display: flex; gap: 8px;">
+        <input id="dmInput" type="text" maxlength="1000" placeholder="Özel mesaj yaz..." style="flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main);" />
+        <button type="submit" class="btn-primary" style="width: auto; padding: 0 16px;">Gönder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ODA DAVETİ BİLDİRİM MODALI -->
+  <div id="inviteModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-head">
+        <h3>Özel Oda Daveti</h3>
+        <button id="closeInviteBtn" class="mini-btn" type="button">Kapat</button>
+      </div>
+      <p id="inviteText" style="margin-bottom: 16px; line-height: 1.5; color: var(--text-muted);"></p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button id="declineInviteBtn" class="btn-ghost" type="button">Reddet</button>
+        <button id="acceptInviteBtn" class="btn-primary" style="width: auto; padding: 9px 16px;" type="button">Odaya Katıl</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const TOKEN_KEY = "speakychat_session_token";
+    const USER_KEY = "speakychat_user_info";
+    const BLOCKS_KEY = "speakychat_blocked_ids";
+    const MIC_LIMIT_SECONDS = 300; // Her kullanıcı için 5 dakika (300 saniye)
+
+    const socket = io();
+
+    let authMode = "login";
+    let sessionToken = localStorage.getItem(TOKEN_KEY) || "";
+    let currentUser = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+    let currentRoom = "genel";
+    let currentRoomPass = "";
+    let onlineUsers = [];
+    let blockedSocketIds = new Set(JSON.parse(localStorage.getItem(BLOCKS_KEY) || "[]"));
+    let dmThreads = {};
+    let activeDmTargetId = null;
+    let pendingInvite = null;
+    let roomMessages = {};
+
+    // El Kaldırma & 5 Dakikalık Konuşma Süresi Durumu
+    let handRaised = false;
+    let remainingMicSeconds = MIC_LIMIT_SECONDS;
+    let micCountdownInterval = null;
+
+    let currentSettings = {
+      preset: "midnight",
+      accentColor: "#6366f1",
+      surfaceColor: "#070b14",
+      panelColor: "#0e1525",
+      roomLocked: false
+    };
+
+    // WebRTC ve Mikrofon + Müzik Ses Mikseri Durumu
+    let localStream = null;
+    let rawMicStream = null;
+    let audioCtx = null;
+    let micGainNode = null;
+    let musicGainNode = null;
+    let musicElementSource = null;
+    let mixedDestination = null;
+    let isDjBroadcasting = false;
+    let localObjectUrl = null;
+
+    let micEnabled = false;
+    let camEnabled = false;
+    const peerConnections = new Map();
+    const rtcConfig = {
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+    };
+
+    // DOM Referansları
+    const authView = document.getElementById("authView");
+    const chatView = document.getElementById("chatView");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const authForm = document.getElementById("authForm");
+    const authUsername = document.getElementById("authUsername");
+    const authPassword = document.getElementById("authPassword");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const guestEnterBtn = document.getElementById("guestEnterBtn");
+    const authError = document.getElementById("authError");
+
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const currentRoleBadge = document.getElementById("currentRoleBadge");
+    const toggleMicBtn = document.getElementById("toggleMicBtn");
+    const toggleCamBtn = document.getElementById("toggleCamBtn");
+    const shuffleRoomBtn = document.getElementById("shuffleRoomBtn");
+    const openThemeBtn = document.getElementById("openThemeBtn");
+    const openAdminBtn = document.getElementById("openAdminBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const leftTalkBtn = document.getElementById("leftTalkBtn");
+    const raiseHandBtn = document.getElementById("raiseHandBtn");
+    const talkTimerBadge = document.getElementById("talkTimerBadge");
+    const talkDockStatus = document.getElementById("talkDockStatus");
+
+    const roomList = document.getElementById("roomList");
+    const customRoomName = document.getElementById("customRoomName");
+    const customRoomPass = document.getElementById("customRoomPass");
+    const joinCustomRoomBtn = document.getElementById("joinCustomRoomBtn");
+    const roomTitle = document.getElementById("roomTitle");
+    const roomLockBadge = document.getElementById("roomLockBadge");
+    const muteStatusLabel = document.getElementById("muteStatusLabel");
+    const connectionStatus = document.getElementById("connectionStatus");
+    const mediaStrip = document.getElementById("mediaStrip");
+    const messagesEl = document.getElementById("messages");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const onlineCount = document.getElementById("onlineCount");
+    const onlineUsersList = document.getElementById("onlineUsersList");
+
+    const localMusicFile = document.getElementById("localMusicFile");
+    const musicUrlInput = document.getElementById("musicUrlInput");
+    const sharedAudioPlayer = document.getElementById("sharedAudioPlayer");
+    const micGainSlider = document.getElementById("micGainSlider");
+    const musicGainSlider = document.getElementById("musicGainSlider");
+    const micVolLabel = document.getElementById("micVolLabel");
+    const musicVolLabel = document.getElementById("musicVolLabel");
+    const micMusicBroadcastBtn = document.getElementById("micMusicBroadcastBtn");
+    const djBadge = document.getElementById("djBadge");
+    const musicSyncPlayBtn = document.getElementById("musicSyncPlayBtn");
+    const musicSyncPauseBtn = document.getElementById("musicSyncPauseBtn");
+    const musicStatusText = document.getElementById("musicStatusText");
+
+    const themeModal = document.getElementById("themeModal");
+    const closeThemeBtn = document.getElementById("closeThemeBtn");
+    const accentColorInput = document.getElementById("accentColorInput");
+    const surfaceColorInput = document.getElementById("surfaceColorInput");
+    const panelColorInput = document.getElementById("panelColorInput");
+    const applyThemeBtn = document.getElementById("applyThemeBtn");
+    const themePermissionNote = document.getElementById("themePermissionNote");
+
+    const adminModal = document.getElementById("adminModal");
+    const closeAdminBtn = document.getElementById("closeAdminBtn");
+    const toggleRoomLockBtn = document.getElementById("toggleRoomLockBtn");
+    const adminAccountsList = document.getElementById("adminAccountsList");
+
+    const dmModal = document.getElementById("dmModal");
+    const closeDmBtn = document.getElementById("closeDmBtn");
+    const dmModalTitle = document.getElementById("dmModalTitle");
+    const dmLog = document.getElementById("dmLog");
+    const dmForm = document.getElementById("dmForm");
+    const dmInput = document.getElementById("dmInput");
+
+    const inviteModal = document.getElementById("inviteModal");
+    const closeInviteBtn = document.getElementById("closeInviteBtn");
+    const inviteText = document.getElementById("inviteText");
+    const acceptInviteBtn = document.getElementById("acceptInviteBtn");
+    const declineInviteBtn = document.getElementById("declineInviteBtn");
+
+    function canManageSystem() {
+      return currentUser && (currentUser.role === "Kurucu" || currentUser.role === "Yönetici");
+    }
+
+    function formatDuration(sec) {
+      const safe = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function updateTalkDockUi() {
+      talkTimerBadge.textContent = formatDuration(remainingMicSeconds);
+      talkTimerBadge.classList.remove("speaking", "warning");
+
+      if (micEnabled || isDjBroadcasting) {
+        talkDockStatus.textContent = "Mikrofon Aktif (Max 5 dk)";
+        talkTimerBadge.classList.add(remainingMicSeconds <= 30 ? "warning" : "speaking");
+        leftTalkBtn.classList.add("active");
+        leftTalkBtn.innerHTML = `<span>🎙️ Konuşmayı Bırak (${formatDuration(remainingMicSeconds)})</span>`;
+        toggleMicBtn.textContent = isDjBroadcasting ? "Mikrofon: Açık (DJ)" : "Mikrofon: Açık";
+        toggleMicBtn.classList.add("active-stream");
+      } else {
+        talkDockStatus.textContent = remainingMicSeconds > 0 ? "Konuşma Süresi Hazır" : "5 Dakika Süre Doldu";
+        if (remainingMicSeconds <= 30 && remainingMicSeconds > 0) {
+          talkTimerBadge.classList.add("warning");
+        }
+        leftTalkBtn.classList.remove("active");
+        leftTalkBtn.innerHTML = remainingMicSeconds > 0
+          ? "<span>🎙️ Konuşmak İçin Bas</span>"
+          : "<span>🎙️ Süre Doldu (05:00)</span>";
+        toggleMicBtn.textContent = "Mikrofon: Kapalı";
+        toggleMicBtn.classList.remove("active-stream");
+      }
+
+      raiseHandBtn.classList.toggle("raised", handRaised);
+      raiseHandBtn.textContent = handRaised ? "✋ Eli İndir (Sıradasın)" : "✋ Mikrofon İçin El Kaldır";
+    }
+
+    function stopMicCountdown() {
+      if (micCountdownInterval) {
+        clearInterval(micCountdownInterval);
+        micCountdownInterval = null;
+      }
+    }
+
+    function releaseMicrophone(reasonText = "") {
+      stopMicCountdown();
+      micEnabled = false;
+
+      if (isDjBroadcasting) {
+        isDjBroadcasting = false;
+        micMusicBroadcastBtn.textContent = "Mikrofonla Müzik Yayınını Başlat";
+        micMusicBroadcastBtn.style.background = "";
+        djBadge.textContent = "Hazır";
+        djBadge.style.color = "";
+      }
+
+      if (localStream) {
+        localStream.getAudioTracks().forEach((t) => { t.enabled = false; });
+      }
+
+      updateTalkDockUi();
+      socket.emit("mic-state", {
+        active: false,
+        remainingSeconds: remainingMicSeconds
+      });
+
+      if (reasonText) {
+        appendSystemMessage(reasonText, currentRoom, true);
+      }
+    }
+
+    function startMicCountdown() {
+      stopMicCountdown();
+      micCountdownInterval = setInterval(() => {
+        if (!micEnabled && !isDjBroadcasting) {
+          stopMicCountdown();
+          return;
+        }
+
+        remainingMicSeconds = Math.max(0, remainingMicSeconds - 1);
+        updateTalkDockUi();
+        socket.emit("mic-state", {
+          active: true,
+          remainingSeconds: remainingMicSeconds
+        });
+
+        if (remainingMicSeconds <= 0) {
+          releaseMicrophone("5 dakikalık mikrofon konuşma süren doldu, mikrofon otomatik kapatıldı.");
+        }
+      }, 1000);
+    }
+
+    async function activateMicrophoneFromDock() {
+      if (currentUser?.muted) {
+        appendSystemMessage("Susturulduğun için mikrofon alamazsın.", currentRoom, true);
+        return;
+      }
+
+      if (remainingMicSeconds <= 0) {
+        appendSystemMessage("5 dakikalık konuşma süren doldu. Yeni sıra için el kaldırabilirsin.", currentRoom, true);
+        return;
+      }
+
+      const stream = await ensureLocalStream(true, camEnabled);
+      if (!stream) return;
+
+      micEnabled = true;
+      if (handRaised) {
+        handRaised = false;
+        socket.emit("hand-raise", { raised: false });
+      }
+
+      updateTalkDockUi();
+      startMicCountdown();
+      socket.emit("mic-state", {
+        active: true,
+        remainingSeconds: remainingMicSeconds
+      });
+      appendSystemMessage(`Mikrofonu aldın! Konuşma süren: ${formatDuration(remainingMicSeconds)}.`, currentRoom, true);
+    }
+
+    function saveBlockedSet() {
+      localStorage.setItem(BLOCKS_KEY, JSON.stringify(Array.from(blockedSocketIds)));
+      socket.emit("update-blocks", { blockedIds: Array.from(blockedSocketIds) });
+    }
+
+    function applyTheme(settings) {
+      if (!settings) return;
+      currentSettings = { ...currentSettings, ...settings };
+
+      const root = document.documentElement;
+      if (currentSettings.accentColor) root.style.setProperty("--accent", currentSettings.accentColor);
+      if (currentSettings.surfaceColor) root.style.setProperty("--bg-surface", currentSettings.surfaceColor);
+      if (currentSettings.panelColor) root.style.setProperty("--bg-panel", currentSettings.panelColor);
+
+      accentColorInput.value = currentSettings.accentColor || "#6366f1";
+      surfaceColorInput.value = currentSettings.surfaceColor || "#070b14";
+      panelColorInput.value = currentSettings.panelColor || "#0e1525";
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preset === currentSettings.preset);
+      });
+
+      roomLockBadge.textContent = currentSettings.roomLocked ? "(Odalar Kilitli)" : "";
+
+      if (themePermissionNote) {
+        themePermissionNote.textContent = canManageSystem()
+          ? "Kurucu/Yönetici yetkinle temayı tüm bağlı kullanıcılar için kaydedebilirsin."
+          : "Tema değişikliklerini tüm odaya kalıcı yaymak için Kurucu veya Yönetici yetkisi gerekir.";
+      }
+    }
+
+    function updateUserHeader() {
+      if (!currentUser) return;
+      const guestTag = currentUser.isGuest ? " • Misafir" : "";
+      currentUserLabel.textContent = `@${currentUser.username}${guestTag}`;
+      currentRoleBadge.textContent = currentUser.role;
+      openAdminBtn.classList.toggle("hidden", !canManageSystem());
+      muteStatusLabel.textContent = currentUser.muted ? "(Susturuldunuz)" : "";
+      messageInput.disabled = Boolean(currentUser.muted);
+      updateTalkDockUi();
+    }
+
+    function updateRoomUi() {
+      roomTitle.textContent = `# ${currentRoom}${currentRoomPass ? " 🔒" : ""}`;
+      document.querySelectorAll(".room-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.room === currentRoom);
+      });
+    }
+
+    function saveRoomEntry(roomName, entry) {
+      const r = String(roomName || currentRoom || "genel");
+      if (!roomMessages[r]) roomMessages[r] = [];
+      roomMessages[r].push(entry);
+      if (roomMessages[r].length > 200) {
+        roomMessages[r] = roomMessages[r].slice(-200);
+      }
+    }
+
+    function appendSystemMessage(text, roomName = currentRoom, persist = true) {
+      if (persist) {
+        saveRoomEntry(roomName, { type: "sys", text });
+      }
+      if (roomName !== currentRoom) return;
+
+      const div = document.createElement("div");
+      div.className = "sys-msg";
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendChatMessage(msg, persist = true) {
+      if (blockedSocketIds.has(msg.fromId)) return;
+      const msgRoom = msg.room || currentRoom;
+      if (persist) {
+        saveRoomEntry(msgRoom, { type: "msg", msg });
+      }
+      if (msgRoom !== currentRoom) return;
+
+      const isSelf = msg.fromId === socket.id;
+
+      const card = document.createElement("div");
+      card.className = `msg-card${isSelf ? " self" : ""}`;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+
+      const author = document.createElement("span");
+      author.className = "msg-author";
+      author.textContent = msg.fromName;
+
+      const role = document.createElement("span");
+      role.textContent = `• ${msg.role || "Üye"}`;
+
+      const time = document.createElement("span");
+      time.textContent = msg.time || "";
+
+      meta.append(author, role, time);
+
+      const body = document.createElement("div");
+      body.textContent = msg.text;
+      body.style.wordBreak = "break-word";
+
+      card.append(meta, body);
+      messagesEl.appendChild(card);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderRoomMessages(roomName) {
+      messagesEl.innerHTML = "";
+      const list = roomMessages[roomName] || [];
+      list.forEach((item) => {
+        if (item.type === "sys") {
+          appendSystemMessage(item.text, roomName, false);
+        } else if (item.type === "msg" && item.msg) {
+          appendChatMessage(item.msg, false);
+        }
+      });
+    }
+
+    function switchRoom(nextRoom, password = "") {
+      const cleanRoom = String(nextRoom || "genel").trim().slice(0, 32) || "genel";
+      currentRoom = cleanRoom;
+      currentRoomPass = String(password || "");
+      updateRoomUi();
+      renderRoomMessages(currentRoom);
+      socket.emit("join-room", { room: currentRoom, password: currentRoomPass });
+    }
+
+    function showChatScreen() {
+      authView.classList.add("hidden");
+      chatView.classList.remove("hidden");
+      updateUserHeader();
+      updateRoomUi();
+      renderRoomMessages(currentRoom);
+      socket.emit("join-chat", {
+        sessionToken,
+        room: currentRoom,
+        password: currentRoomPass
+      });
+    }
+
+    function showAuthScreen(errorText = "") {
+      releaseMicrophone("");
+      chatView.classList.add("hidden");
+      authView.classList.remove("hidden");
+      adminModal.classList.add("hidden");
+      dmModal.classList.add("hidden");
+      inviteModal.classList.add("hidden");
+      if (errorText) {
+        authError.textContent = errorText;
+        authError.classList.remove("hidden");
+      } else {
+        authError.classList.add("hidden");
+      }
+    }
+
+    function renderVideoTile(peerId, label, stream, muted = false) {
+      let tile = document.getElementById(`tile-${peerId}`);
+      if (!tile) {
+        tile = document.createElement("div");
+        tile.id = `tile-${peerId}`;
+        tile.className = "video-tile";
+
+        const vid = document.createElement("video");
+        vid.autoplay = true;
+        vid.playsInline = true;
+        vid.muted = muted;
+        vid.srcObject = stream;
+
+        const cap = document.createElement("div");
+        cap.className = "user-sub";
+        cap.style.marginTop = "4px";
+        cap.textContent = label;
+
+        tile.append(vid, cap);
+        mediaStrip.appendChild(tile);
+      } else {
+        const vid = tile.querySelector("video");
+        if (vid && vid.srcObject !== stream) vid.srcObject = stream;
+      }
+      mediaStrip.classList.toggle("hidden", mediaStrip.children.length === 0);
+    }
+
+    function removeVideoTile(peerId) {
+      const tile = document.getElementById(`tile-${peerId}`);
+      if (tile) tile.remove();
+      const pc = peerConnections.get(peerId);
+      if (pc) {
+        pc.close();
+        peerConnections.delete(peerId);
+      }
+      mediaStrip.classList.toggle("hidden", mediaStrip.children.length === 0);
+    }
+
+    function replaceAudioTrackInPeers(newAudioTrack) {
+      if (!newAudioTrack) return;
+      peerConnections.forEach((pc) => {
+        const sender = pc.getSenders().find((s) => s.track && s.track.kind === "audio");
+        if (sender) {
+          sender.replaceTrack(newAudioTrack).catch(() => {});
+        } else if (localStream) {
+          pc.addTrack(newAudioTrack, localStream);
+        }
+      });
+    }
+
+    async function toggleMicMusicBroadcast() {
+      if (isDjBroadcasting) {
+        releaseMicrophone("Mikrofon + müzik yayını sonlandırıldı.");
+        return;
+      }
+
+      if (!sharedAudioPlayer.src) {
+        appendSystemMessage("Önce cihazdan bir müzik dosyası seç veya ses URL'si gir.", currentRoom, true);
+        return;
+      }
+
+      if (remainingMicSeconds <= 0) {
+        appendSystemMessage("5 dakikalık mikrofon süren doldu.", currentRoom, true);
+        return;
+      }
+
+      try {
+        if (!rawMicStream) {
+          rawMicStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true
+            },
+            video: false
+          });
+        }
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+
+        if (!mixedDestination) {
+          mixedDestination = audioCtx.createMediaStreamDestination();
+        }
+
+        if (!micGainNode) {
+          const micSource = audioCtx.createMediaStreamSource(rawMicStream);
+          micGainNode = audioCtx.createGain();
+          micGainNode.gain.value = Number(micGainSlider.value) / 100;
+          micSource.connect(micGainNode);
+          micGainNode.connect(mixedDestination);
+        }
+
+        if (!musicElementSource) {
+          musicElementSource = audioCtx.createMediaElementSource(sharedAudioPlayer);
+          musicGainNode = audioCtx.createGain();
+          musicGainNode.gain.value = Number(musicGainSlider.value) / 100;
+          musicElementSource.connect(musicGainNode);
+          musicGainNode.connect(mixedDestination);
+          musicGainNode.connect(audioCtx.destination);
+        }
+
+        const mixedAudioTrack = mixedDestination.stream.getAudioTracks()[0];
+        if (!localStream) {
+          localStream = new MediaStream([mixedAudioTrack]);
+        } else {
+          localStream.getAudioTracks().forEach((t) => localStream.removeTrack(t));
+          localStream.addTrack(mixedAudioTrack);
+        }
+
+        replaceAudioTrackInPeers(mixedAudioTrack);
+        renderVideoTile("self", `${currentUser?.username || "Sen"} (Canlı DJ)`, localStream, true);
+
+        await sharedAudioPlayer.play();
+
+        isDjBroadcasting = true;
+        micEnabled = true;
+        if (handRaised) {
+          handRaised = false;
+          socket.emit("hand-raise", { raised: false });
+        }
+        micMusicBroadcastBtn.textContent = "Mikrofon + Müzik Yayınını Durdur";
+        micMusicBroadcastBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
+        djBadge.textContent = "CANLI YAYINDA";
+        djBadge.style.color = "#10b981";
+        musicStatusText.textContent = "Mikrofon ve müzik birleştirilerek canlı yayınlanıyor.";
+        updateTalkDockUi();
+        startMicCountdown();
+        socket.emit("mic-state", {
+          active: true,
+          remainingSeconds: remainingMicSeconds
+        });
+        appendSystemMessage("Mikrofon ile canlı müzik yayını başlatıldı! (5 dk süre aktif)", currentRoom, true);
+      } catch (err) {
+        appendSystemMessage(`Mikrofon + müzik yayını başlatılamadı: ${err.message}`, currentRoom, true);
+      }
+    }
+
+    async function ensureLocalStream(wantAudio, wantVideo) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        appendSystemMessage("Tarayıcı medya erişimini desteklemiyor (HTTPS veya localhost gerekir).", currentRoom, true);
+        return null;
+      }
+
+      if (!localStream && (wantAudio || wantVideo)) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+            video: wantVideo
+          });
+          rawMicStream = stream;
+          localStream = stream;
+          renderVideoTile("self", `${currentUser?.username || "Sen"} (Sen)`, localStream, true);
+        } catch (err) {
+          appendSystemMessage(`Medya izni alınamadı: ${err.message}`, currentRoom, true);
+          return null;
+        }
+      } else if (localStream && wantVideo && localStream.getVideoTracks().length === 0) {
+        try {
+          const camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+          camStream.getVideoTracks().forEach((track) => localStream.addTrack(track));
+          renderVideoTile("self", `${currentUser?.username || "Sen"} (Sen)`, localStream, true);
+        } catch (err) {
+          appendSystemMessage(`Kamera açılamadı: ${err.message}`, currentRoom, true);
+        }
+      }
+
+      if (localStream) {
+        localStream.getAudioTracks().forEach((t) => { t.enabled = micEnabled || isDjBroadcasting; });
+        localStream.getVideoTracks().forEach((t) => { t.enabled = camEnabled; });
+      }
+
+      return localStream;
+    }
+
+    function createPeerConnection(remoteSocketId, remoteLabel) {
+      if (peerConnections.has(remoteSocketId)) return peerConnections.get(remoteSocketId);
+
+      const pc = new RTCPeerConnection(rtcConfig);
+      peerConnections.set(remoteSocketId, pc);
+
+      if (localStream) {
+        localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+      }
+
+      pc.ontrack = (event) => {
+        const stream = event.streams[0] || new MediaStream([event.track]);
+        renderVideoTile(remoteSocketId, remoteLabel || "Katılımcı", stream, false);
+      };
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          socket.emit("webrtc-ice", {
+            toId: remoteSocketId,
+            candidate: event.candidate
+          });
+        }
+      };
+
+      return pc;
+    }
+
+    async function callPeer(remoteSocketId, remoteLabel) {
+      const pc = createPeerConnection(remoteSocketId, remoteLabel);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      socket.emit("webrtc-offer", {
+        toId: remoteSocketId,
+        offer
+      });
+    }
+
+    function openDmWithUser(targetUser) {
+      if (!targetUser || targetUser.id === socket.id) return;
+      activeDmTargetId = targetUser.id;
+      dmModalTitle.textContent = `Özel Mesaj — ${targetUser.username}`;
+      renderDmLog();
+      dmModal.classList.remove("hidden");
+      dmInput.focus();
+    }
+
+    function renderDmLog() {
+      dmLog.innerHTML = "";
+      const list = dmThreads[activeDmTargetId] || [];
+      list.forEach((m) => {
+        const item = document.createElement("div");
+        item.className = `msg-card${m.self ? " self" : ""}`;
+        item.style.maxWidth = "85%";
+        item.innerHTML = `<div class="msg-meta"><span class="msg-author">${m.fromName}</span><span>${m.time}</span></div><div>${m.text}</div>`;
+        dmLog.appendChild(item);
+      });
+      dmLog.scrollTop = dmLog.scrollHeight;
+    }
+
+    function renderOnlineUsers() {
+      onlineCount.textContent = String(onlineUsers.length);
+      onlineUsersList.innerHTML = "";
+
+      const sortedUsers = [...onlineUsers].sort((a, b) => {
+        const handDiff = Number(Boolean(b.handRaised)) - Number(Boolean(a.handRaised));
+        if (handDiff !== 0) return handDiff;
+        const micDiff = Number(Boolean(b.micActive)) - Number(Boolean(a.micActive));
+        return micDiff;
+      });
+
+      sortedUsers.forEach((u) => {
+        const card = document.createElement("div");
+        card.className = `user-item${u.handRaised ? " hand-raised-card" : ""}`;
+
+        const top = document.createElement("div");
+        top.className = "user-top";
+
+        const nameWrap = document.createElement("div");
+        const nameEl = document.createElement("div");
+        nameEl.textContent = u.username + (u.id === socket.id ? " (Sen)" : "");
+        nameEl.style.fontWeight = "600";
+
+        const subEl = document.createElement("div");
+        subEl.className = "user-sub";
+        const micInfo = u.micActive
+          ? ` • 🎙️ Konuşuyor (${formatDuration(u.remainingMicSeconds ?? MIC_LIMIT_SECONDS)})`
+          : "";
+        subEl.textContent = `${u.role}${u.isGuest ? " • Misafir" : ""} • #${u.room}${micInfo}${u.muted ? " • Susturulmuş" : ""}`;
+
+        nameWrap.append(nameEl, subEl);
+        top.appendChild(nameWrap);
+
+        if (u.handRaised) {
+          const handPill = document.createElement("span");
+          handPill.className = "hand-badge";
+          handPill.textContent = "✋ El Kaldırdı";
+          top.appendChild(handPill);
+        }
+
+        card.appendChild(top);
+
+        if (u.id !== socket.id) {
+          const actions = document.createElement("div");
+          actions.className = "user-actions";
+
+          const dmBtn = document.createElement("button");
+          dmBtn.className = "mini-btn";
+          dmBtn.type = "button";
+          dmBtn.textContent = "Özel Mesaj";
+          dmBtn.addEventListener("click", () => openDmWithUser(u));
+
+          const inviteBtn = document.createElement("button");
+          inviteBtn.className = "mini-btn";
+          inviteBtn.type = "button";
+          inviteBtn.textContent = "Odaya Davet";
+          inviteBtn.addEventListener("click", () => {
+            socket.emit("room-invite", {
+              toId: u.id,
+              room: currentRoom,
+              password: currentRoomPass
+            });
+            appendSystemMessage(`${u.username} kullanıcısına #${currentRoom} daveti gönderildi.`, currentRoom, true);
+          });
+
+          const callBtn = document.createElement("button");
+          callBtn.className = "mini-btn";
+          callBtn.type = "button";
+          callBtn.textContent = "Ara / Dinlet";
+          callBtn.addEventListener("click", async () => {
+            if (remainingMicSeconds > 0 && !micEnabled) {
+              await activateMicrophoneFromDock();
+            } else {
+              await ensureLocalStream(micEnabled, camEnabled);
+            }
+            await callPeer(u.id, u.username);
+          });
+
+          const blockBtn = document.createElement("button");
+          blockBtn.className = "mini-btn";
+          blockBtn.type = "button";
+          const isBlocked = blockedSocketIds.has(u.id);
+          blockBtn.textContent = isBlocked ? "Engeli Aç" : "Engelle";
+          blockBtn.addEventListener("click", () => {
+            if (blockedSocketIds.has(u.id)) blockedSocketIds.delete(u.id);
+            else blockedSocketIds.add(u.id);
+            saveBlockedSet();
+            renderOnlineUsers();
+          });
+
+          actions.append(dmBtn, inviteBtn, callBtn, blockBtn);
+
+          if (canManageSystem() && u.role !== "Kurucu") {
+            const kickBtn = document.createElement("button");
+            kickBtn.className = "mini-btn";
+            kickBtn.type = "button";
+            kickBtn.textContent = "At";
+            kickBtn.addEventListener("click", () => {
+              socket.emit("kick-user", { targetSocketId: u.id });
+            });
+            actions.appendChild(kickBtn);
+          }
+
+          card.appendChild(actions);
+        }
+
+        onlineUsersList.appendChild(card);
+      });
+    }
+
+    function renderAdminPanel(data) {
+      if (!canManageSystem() || !data) return;
+
+      toggleRoomLockBtn.textContent = data.settings?.roomLocked
+        ? "Kilidi Kaldır (Şu an Kilitli)"
+        : "Odaları Kilitle (Şu an Açık)";
+
+      adminAccountsList.innerHTML = "";
+      (data.accounts || []).forEach((acc) => {
+        const row = document.createElement("div");
+        row.className = "admin-row";
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <strong>${acc.username}</strong>
+          <span class="role-badge" style="margin-left: 6px;">${acc.role}</span>
+          <div class="user-sub">
+            ${acc.muted ? "Susturulmuş • " : ""}${acc.banned ? "Engelli • " : ""}Kayıtlı Hesap
+          </div>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "admin-actions";
+
+        if (acc.role !== "Kurucu") {
+          const muteBtn = document.createElement("button");
+          muteBtn.className = "mini-btn";
+          muteBtn.type = "button";
+          muteBtn.textContent = acc.muted ? "Sesi Aç" : "Sustur";
+          muteBtn.addEventListener("click", () => {
+            socket.emit("admin-action", { action: "toggle-mute", accountId: acc.id });
+          });
+
+          const banBtn = document.createElement("button");
+          banBtn.className = "mini-btn";
+          banBtn.type = "button";
+          banBtn.textContent = acc.banned ? "Banı Kaldır" : "Banla";
+          banBtn.addEventListener("click", () => {
+            socket.emit("admin-action", { action: "toggle-ban", accountId: acc.id });
+          });
+
+          actions.append(muteBtn, banBtn);
+
+          if (currentUser.role === "Kurucu") {
+            const roleBtn = document.createElement("button");
+            roleBtn.className = "mini-btn";
+            roleBtn.type = "button";
+            roleBtn.textContent = acc.role === "Yönetici" ? "Üye Yap" : "Yönetici Yap";
+            roleBtn.addEventListener("click", () => {
+              socket.emit("admin-set-role", {
+                accountId: acc.id,
+                role: acc.role === "Yönetici" ? "Misafir Üye" : "Yönetici"
+              });
+            });
+            actions.appendChild(roleBtn);
+          }
+        }
+
+        row.append(left, actions);
+        adminAccountsList.appendChild(row);
+      });
+    }
+
+    // SOL ALT KONUŞMA BUTONU VE EL KALDIRMA OLAYLARI
+    leftTalkBtn.addEventListener("click", async () => {
+      if (micEnabled || isDjBroadcasting) {
+        releaseMicrophone("Mikrofonu bıraktın.");
+      } else {
+        await activateMicrophoneFromDock();
+      }
+    });
+
+    raiseHandBtn.addEventListener("click", () => {
+      handRaised = !handRaised;
+      updateTalkDockUi();
+      socket.emit("hand-raise", { raised: handRaised });
+      appendSystemMessage(
+        handRaised
+          ? "Mikrofon almak için el kaldırdın. Sıra senin!"
+          : "Elini indirdin.",
+        currentRoom,
+        true
+      );
+    });
+
+    tabLogin.addEventListener("click", () => {
+      authMode = "login";
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      authPassword.required = true;
+      authSubmitBtn.textContent = "Giriş Yap";
+      authError.classList.add("hidden");
+    });
+
+    tabRegister.addEventListener("click", () => {
+      authMode = "register";
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      authPassword.required = true;
+      authSubmitBtn.textContent = "Kayıt Ol";
+      authError.classList.add("hidden");
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.classList.add("hidden");
+
+      const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: authUsername.value.trim(),
+            password: authPassword.value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          authError.textContent = data.error || "İşlem başarısız.";
+          authError.classList.remove("hidden");
+          return;
+        }
+
+        sessionToken = data.user.sessionToken;
+        currentUser = data.user;
+        remainingMicSeconds = MIC_LIMIT_SECONDS;
+        localStorage.setItem(TOKEN_KEY, sessionToken);
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        if (data.settings) applyTheme(data.settings);
+        showChatScreen();
+      } catch (_err) {
+        authError.textContent = "Sunucuya bağlanılamadı.";
+        authError.classList.remove("hidden");
+      }
+    });
+
+    guestEnterBtn.addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      try {
+        const res = await fetch("/api/auth/guest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: authUsername.value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          authError.textContent = data.error || "Misafir girişi yapılamadı.";
+          authError.classList.remove("hidden");
+          return;
+        }
+
+        sessionToken = data.user.sessionToken;
+        currentUser = data.user;
+        remainingMicSeconds = MIC_LIMIT_SECONDS;
+        localStorage.setItem(TOKEN_KEY, sessionToken);
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        if (data.settings) applyTheme(data.settings);
+        showChatScreen();
+      } catch (_err) {
+        authError.textContent = "Sunucuya bağlanılamadı.";
+        authError.classList.remove("hidden");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      sessionToken = "";
+      currentUser = null;
+      remainingMicSeconds = MIC_LIMIT_SECONDS;
+      handRaised = false;
+      showAuthScreen();
+    });
+
+    roomList.addEventListener("click", (e) => {
+      const btn = e.target.closest(".room-btn");
+      if (!btn || !btn.dataset.room) return;
+      switchRoom(btn.dataset.room, "");
+    });
+
+    joinCustomRoomBtn.addEventListener("click", () => {
+      const rName = customRoomName.value.trim();
+      if (!rName) return;
+      switchRoom(rName, customRoomPass.value.trim());
+    });
+
+    shuffleRoomBtn.addEventListener("click", () => {
+      const pool = ["genel", "sohbet", "oyun", "muzik", "gece-odasi"];
+      const candidates = pool.filter((r) => r !== currentRoom);
+      const picked = candidates[Math.floor(Math.random() * candidates.length)] || "sohbet";
+      switchRoom(picked, "");
+    });
+
+    messageForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !currentUser || currentUser.muted) return;
+      socket.emit("room-message", { room: currentRoom, text });
+      messageInput.value = "";
+    });
+
+    dmForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = dmInput.value.trim();
+      if (!text || !activeDmTargetId) return;
+      socket.emit("dm-message", { toId: activeDmTargetId, text });
+      dmInput.value = "";
+    });
+
+    closeDmBtn.addEventListener("click", () => {
+      dmModal.classList.add("hidden");
+      activeDmTargetId = null;
+    });
+
+    closeInviteBtn.addEventListener("click", () => inviteModal.classList.add("hidden"));
+    declineInviteBtn.addEventListener("click", () => {
+      pendingInvite = null;
+      inviteModal.classList.add("hidden");
+    });
+    acceptInviteBtn.addEventListener("click", () => {
+      if (pendingInvite?.room) {
+        switchRoom(pendingInvite.room, pendingInvite.password || "");
+      }
+      pendingInvite = null;
+      inviteModal.classList.add("hidden");
+    });
+
+    toggleMicBtn.addEventListener("click", async () => {
+      if (micEnabled || isDjBroadcasting) {
+        releaseMicrophone("Mikrofonu bıraktın.");
+      } else {
+        await activateMicrophoneFromDock();
+      }
+    });
+
+    toggleCamBtn.addEventListener("click", async () => {
+      camEnabled = !camEnabled;
+      toggleCamBtn.textContent = camEnabled ? "Kamera: Açık" : "Kamera: Kapalı";
+      toggleCamBtn.classList.toggle("active-stream", camEnabled);
+      await ensureLocalStream(micEnabled, camEnabled);
+      if (!camEnabled && localStream) {
+        localStream.getVideoTracks().forEach((t) => { t.enabled = false; });
+      }
+    });
+
+    localMusicFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (localObjectUrl) {
+        URL.revokeObjectURL(localObjectUrl);
+      }
+      localObjectUrl = URL.createObjectURL(file);
+      sharedAudioPlayer.src = localObjectUrl;
+      musicStatusText.textContent = `Seçilen parça: ${file.name}`;
+    });
+
+    musicUrlInput.addEventListener("change", () => {
+      const url = musicUrlInput.value.trim();
+      if (url) {
+        sharedAudioPlayer.src = url;
+        musicStatusText.textContent = "URL yüklendi. Yayını başlatabilir veya oynatabilirsin.";
+      }
+    });
+
+    micGainSlider.addEventListener("input", () => {
+      const val = Number(micGainSlider.value);
+      micVolLabel.textContent = `${val}%`;
+      if (micGainNode) micGainNode.gain.value = val / 100;
+    });
+
+    musicGainSlider.addEventListener("input", () => {
+      const val = Number(musicGainSlider.value);
+      musicVolLabel.textContent = `${val}%`;
+      if (musicGainNode) musicGainNode.gain.value = val / 100;
+    });
+
+    micMusicBroadcastBtn.addEventListener("click", toggleMicMusicBroadcast);
+
+    musicSyncPlayBtn.addEventListener("click", () => {
+      const url = musicUrlInput.value.trim();
+      if (!url) return;
+      sharedAudioPlayer.src = url;
+      sharedAudioPlayer.play().catch(() => {});
+      socket.emit("music-sync", {
+        room: currentRoom,
+        action: "play",
+        url,
+        time: sharedAudioPlayer.currentTime || 0
+      });
+    });
+
+    musicSyncPauseBtn.addEventListener("click", () => {
+      sharedAudioPlayer.pause();
+      socket.emit("music-sync", {
+        room: currentRoom,
+        action: "pause",
+        url: musicUrlInput.value.trim(),
+        time: sharedAudioPlayer.currentTime || 0
+      });
+    });
+
+    openThemeBtn.addEventListener("click", () => {
+      applyTheme(currentSettings);
+      themeModal.classList.remove("hidden");
+    });
+
+    closeThemeBtn.addEventListener("click", () => themeModal.classList.add("hidden"));
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyTheme({
+          preset: btn.dataset.preset,
+          accentColor: btn.dataset.accent,
+          surfaceColor: btn.dataset.surface,
+          panelColor: btn.dataset.panel
+        });
+      });
+    });
+
+    [accentColorInput, surfaceColorInput, panelColorInput].forEach((input) => {
+      input.addEventListener("input", () => {
+        applyTheme({
+          preset: "custom",
+          accentColor: accentColorInput.value,
+          surfaceColor: surfaceColorInput.value,
+          panelColor: panelColorInput.value
+        });
+      });
+    });
+
+    applyThemeBtn.addEventListener("click", () => {
+      const payload = {
+        preset: currentSettings.preset || "custom",
+        accentColor: accentColorInput.value,
+        surfaceColor: surfaceColorInput.value,
+        panelColor: panelColorInput.value
+      };
+      applyTheme(payload);
+      if (canManageSystem()) {
+        socket.emit("update-theme", payload);
+      }
+      themeModal.classList.add("hidden");
+    });
+
+    openAdminBtn.addEventListener("click", () => {
+      if (!canManageSystem()) return;
+      adminModal.classList.remove("hidden");
+    });
+
+    closeAdminBtn.addEventListener("click", () => adminModal.classList.add("hidden"));
+
+    toggleRoomLockBtn.addEventListener("click", () => {
+      socket.emit("admin-action", { action: "toggle-room-lock" });
+    });
+
+    socket.on("connect", () => {
+      connectionStatus.textContent = "Bağlı";
+      connectionStatus.style.color = "var(--success)";
+      if (sessionToken && currentUser) {
+        socket.emit("join-chat", { sessionToken, room: currentRoom, password: currentRoomPass });
+      }
+    });
+
+    socket.on("disconnect", () => {
+      releaseMicrophone("");
+      connectionStatus.textContent = "Bağlantı Kesildi";
+      connectionStatus.style.color = "var(--danger)";
+    });
+
+    socket.on("auth-required", ({ error }) => {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      sessionToken = "";
+      currentUser = null;
+      showAuthScreen(error || "Lütfen tekrar giriş yapın.");
+    });
+
+    socket.on("kicked", ({ reason }) => {
+      releaseMicrophone("");
+      appendSystemMessage(reason || "Yönetim tarafından odadan çıkarıldınız.", currentRoom, true);
+      switchRoom("genel", "");
+    });
+
+    socket.on("room-error", ({ message }) => {
+      appendSystemMessage(message || "Odaya girilemedi.", currentRoom, true);
+    });
+
+    socket.on("welcome", ({ user, users, settings }) => {
+      currentUser = user;
+      localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+      onlineUsers = users || [];
+      if (settings) applyTheme(settings);
+      updateUserHeader();
+      renderOnlineUsers();
+      saveBlockedSet();
+    });
+
+    socket.on("users-update", (users) => {
+      const prevIds = new Set(onlineUsers.map((x) => x.id));
+      onlineUsers = users || [];
+      const nextIds = new Set(onlineUsers.map((x) => x.id));
+      prevIds.forEach((id) => {
+        if (!nextIds.has(id)) removeVideoTile(id);
+      });
+      renderOnlineUsers();
+    });
+
+    socket.on("room-message", (msg) => {
+      appendChatMessage(msg, true);
+    });
+
+    socket.on("system-message", (msg) => {
+      appendSystemMessage(msg.text, msg.room || currentRoom, true);
+    });
+
+    socket.on("dm-message", (dm) => {
+      if (blockedSocketIds.has(dm.fromId)) return;
+      const peerId = dm.fromId === socket.id ? dm.toId : dm.fromId;
+      if (!dmThreads[peerId]) dmThreads[peerId] = [];
+      dmThreads[peerId].push({
+        fromName: dm.fromName,
+        text: dm.text,
+        time: dm.time || "",
+        self: dm.fromId === socket.id
+      });
+      if (activeDmTargetId === peerId && !dmModal.classList.contains("hidden")) {
+        renderDmLog();
+      } else if (dm.fromId !== socket.id) {
+        appendSystemMessage(`Yeni özel mesaj (${dm.fromName}): ${dm.text}`, currentRoom, true);
+      }
+    });
+
+    socket.on("room-invite", (inv) => {
+      if (blockedSocketIds.has(inv.fromId)) return;
+      pendingInvite = inv;
+      inviteText.textContent = `${inv.fromName} seni #${inv.room} odasına davet ediyor.`;
+      inviteModal.classList.remove("hidden");
+    });
+
+    socket.on("music-sync", (data) => {
+      if (data.room && data.room !== currentRoom) return;
+      if (data.url) {
+        musicUrlInput.value = data.url;
+        if (sharedAudioPlayer.src !== data.url) {
+          sharedAudioPlayer.src = data.url;
+        }
+      }
+      if (typeof data.time === "number") {
+        sharedAudioPlayer.currentTime = data.time;
+      }
+      if (data.action === "play") {
+        sharedAudioPlayer.play().catch(() => {});
+        musicStatusText.textContent = `Oynatılıyor: ${data.url || "Parça"}`;
+      } else if (data.action === "pause") {
+        sharedAudioPlayer.pause();
+        musicStatusText.textContent = "Müzik duraklatıldı.";
+      }
+    });
+
+    socket.on("webrtc-offer", async ({ fromId, offer }) => {
+      if (blockedSocketIds.has(fromId)) return;
+      const sender = onlineUsers.find((u) => u.id === fromId);
+      const pc = createPeerConnection(fromId, sender?.username || "Katılımcı");
+      await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socket.emit("webrtc-answer", { toId: fromId, answer });
+    });
+
+    socket.on("webrtc-answer", async ({ fromId, answer }) => {
+      const pc = peerConnections.get(fromId);
+      if (pc) {
+        await pc.setRemoteDescription(new RTCSessionDescription(answer));
+      }
+    });
+
+    socket.on("webrtc-ice", async ({ fromId, candidate }) => {
+      const pc = peerConnections.get(fromId);
+      if (pc && candidate) {
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (_e) {}
+      }
+    });
+
+    socket.on("theme-update", (settings) => applyTheme(settings));
+
+    socket.on("role-updated", ({ role }) => {
+      if (currentUser) {
+        currentUser.role = role;
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        updateUserHeader();
+      }
+    });
+
+    socket.on("admin-state", (data) => renderAdminPanel(data));
+
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && d.settings) applyTheme(d.settings);
+      })
+      .catch(() => {});
+
+    updateTalkDockUi();
+
+    if (sessionToken && currentUser) {
+      showChatScreen();
+    } else {
+      showAuthScreen();
+    }
+  </script>
+</body>
+</html>
