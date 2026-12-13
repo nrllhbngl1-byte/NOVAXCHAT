@@ -29,7 +29,23 @@ if (!fs.existsSync(PUBLIC_DIR)) {
   fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 }
 
+function resolveIndexHtml() {
+  const publicIndex = path.join(PUBLIC_DIR, "index.html");
+  const rootIndex = path.join(ROOT_DIR, "index.html");
+  if (fs.existsSync(publicIndex)) return publicIndex;
+  if (fs.existsSync(rootIndex)) return rootIndex;
+  return publicIndex;
+}
+
 app.use(express.static(PUBLIC_DIR));
+
+app.get("/", (_req, res) => {
+  const targetHtml = resolveIndexHtml();
+  if (fs.existsSync(targetHtml)) {
+    return res.sendFile(targetHtml);
+  }
+  return res.status(404).send("index.html bulunamadi. Lutfen public/index.html dosyasini olusturun.");
+});
 
 function readJson(filePath, fallback) {
   try {
@@ -62,14 +78,14 @@ const DEFAULT_SETTINGS = {
 let dbState = readJson(DB_FILE, { users: [] });
 if (!Array.isArray(dbState.users)) dbState.users = [];
 
-let founderRecord = readJson(FOUNDER_FILE, null); // { username, token }
+let founderRecord = readJson(FOUNDER_FILE, null);
 let siteSettings = {
   ...DEFAULT_SETTINGS,
   ...readJson(SETTINGS_FILE, {})
 };
 
-const guestSessions = new Map(); // guestToken -> misafir hesap nesnesi
-const roomPasswords = new Map(); // roomName -> password
+const guestSessions = new Map();
+const roomPasswords = new Map();
 
 function saveDb() {
   writeJson(DB_FILE, dbState);
@@ -124,16 +140,19 @@ function hasAdminAccess(role) {
   return role === "Kurucu" || role === "Yönetici";
 }
 
-// Sağlık kontrolü ve ayarlar
 app.get("/health", (_req, res) => {
-  res.status(200).json({ ok: true, users: dbState.users.length, guests: guestSessions.size });
+  res.status(200).json({
+    ok: true,
+    users: dbState.users.length,
+    guests: guestSessions.size,
+    hasIndexHtml: fs.existsSync(resolveIndexHtml())
+  });
 });
 
 app.get("/api/settings", (_req, res) => {
   res.status(200).json({ ok: true, settings: siteSettings });
 });
 
-// Kayıt Ol
 app.post("/api/auth/register", (req, res) => {
   const username = String(req.body?.username || "").trim().slice(0, 24);
   const password = String(req.body?.password || "");
@@ -185,7 +204,6 @@ app.post("/api/auth/register", (req, res) => {
   });
 });
 
-// Giriş Yap
 app.post("/api/auth/login", (req, res) => {
   const username = String(req.body?.username || "").trim();
   const password = String(req.body?.password || "");
@@ -216,7 +234,6 @@ app.post("/api/auth/login", (req, res) => {
   });
 });
 
-// Misafir Girişi (Kayıt Olmadan)
 app.post("/api/auth/guest", (req, res) => {
   const rawName = String(req.body?.username || "").trim().slice(0, 24);
   const randomSuffix = crypto.randomInt(100, 999);
@@ -256,12 +273,11 @@ app.post("/api/auth/guest", (req, res) => {
   });
 });
 
-// Bilinmeyen /api istekleri için HTML yerine JSON döndür
 app.use("/api", (_req, res) => {
-  res.status(404).json({ ok: false, error: "API uç noktası bulunamadı. Sunucuyu güncelleyip yeniden başlatın." });
+  res.status(404).json({ ok: false, error: "API uç noktası bulunamadı." });
 });
 
-const onlineSockets = new Map(); // socket.id -> aktif oturum
+const onlineSockets = new Map();
 
 function getOnlineUsersList() {
   return Array.from(onlineSockets.values()).map((entry) => ({
@@ -272,6 +288,9 @@ function getOnlineUsersList() {
     room: entry.room,
     muted: Boolean(entry.muted),
     isGuest: Boolean(entry.isGuest),
+    handRaised: Boolean(entry.handRaised),
+    micActive: Boolean(entry.micActive),
+    remainingMicSeconds: typeof entry.remainingMicSeconds === "number" ? entry.remainingMicSeconds : 300,
     blockedIds: Array.isArray(entry.blockedIds) ? entry.blockedIds : []
   }));
 }
@@ -371,6 +390,9 @@ io.on("connection", (socket) => {
       room: previous?.room || "",
       muted: Boolean(account.muted),
       isGuest,
+      handRaised: Boolean(previous?.handRaised),
+      micActive: Boolean(previous?.micActive),
+      remainingMicSeconds: typeof previous?.remainingMicSeconds === "number" ? previous.remainingMicSeconds : 300,
       blockedIds: previous && Array.isArray(previous.blockedIds) ? previous.blockedIds : []
     };
 
@@ -423,6 +445,25 @@ io.on("connection", (socket) => {
     });
   });
 
+  socket.on("hand-raise", (payload = {}) => {
+    const current = onlineSockets.get(socket.id);
+    if (!current) return;
+    current.handRaised = Boolean(payload.raised);
+    onlineSockets.set(socket.id, current);
+    io.emit("users-update", getOnlineUsersList());
+  });
+
+  socket.on("mic-state", (payload = {}) => {
+    const current = onlineSockets.get(socket.id);
+    if (!current) return;
+    current.micActive = Boolean(payload.active);
+    if (typeof payload.remainingSeconds === "number") {
+      current.remainingMicSeconds = Math.max(0, Math.min(300, Math.floor(payload.remainingSeconds)));
+    }
+    onlineSockets.set(socket.id, current);
+    io.emit("users-update", getOnlineUsersList());
+  });
+
   socket.on("room-message", (payload = {}) => {
     const sender = onlineSockets.get(socket.id);
     if (!sender || sender.muted) return;
@@ -442,7 +483,6 @@ io.on("connection", (socket) => {
     });
   });
 
-  // Birebir Özel Mesaj (DM)
   socket.on("dm-message", (payload = {}) => {
     const sender = onlineSockets.get(socket.id);
     const receiver = onlineSockets.get(String(payload.toId || ""));
@@ -469,7 +509,6 @@ io.on("connection", (socket) => {
     }
   });
 
-  // Özel Oda Daveti
   socket.on("room-invite", (payload = {}) => {
     const sender = onlineSockets.get(socket.id);
     const target = onlineSockets.get(String(payload.toId || ""));
@@ -487,7 +526,6 @@ io.on("connection", (socket) => {
     });
   });
 
-  // Birlikte Dinle Müzik Senkronu
   socket.on("music-sync", (payload = {}) => {
     const sender = onlineSockets.get(socket.id);
     if (!sender) return;
@@ -501,7 +539,6 @@ io.on("connection", (socket) => {
     });
   });
 
-  // WebRTC Ses / Görüntü / Mikrofon+Müzik Sinyalleşme
   socket.on("webrtc-offer", (payload = {}) => {
     const targetId = String(payload.toId || "");
     if (!targetId || !payload.offer) return;
