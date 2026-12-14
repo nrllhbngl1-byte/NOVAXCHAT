@@ -1,695 +1,795 @@
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
-const express = require("express");
 const http = require("http");
+const express = require("express");
 const { Server } = require("socket.io");
 
-const app = express();
-app.set("trust proxy", true);
+const PORT = process.env.PORT || 3000;
+const DATA_DIR = path.join(__dirname, "data");
+const STATE_FILE = path.join(DATA_DIR, "state.json");
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
-app.use(express.json({ limit: "128kb" }));
-app.use(express.urlencoded({ extended: true }));
+const VALID_ROLES = new Set([
+  "Kurucu",
+  "Yönetici",
+  "Moderatör",
+  "DJ / Yayın",
+  "VIP Üye",
+  "Kayıtlı Üye",
+  "Misafir Üye"
+]);
 
-const server = http.createServer(app);
-const io = new Server(server, {
-  cors: {
-    origin: "*",
-    methods: ["GET", "POST"]
+const DJ_ROLES = new Set(["Kurucu", "Yönetici", "Moderatör", "DJ / Yayın"]);
+const MOD_ROLES = new Set(["Kurucu", "Yönetici", "Moderatör"]);
+const FULL_ADMIN_ROLES = new Set(["Kurucu", "Yönetici"]);
+
+function normalizeRoleName(roleVal) {
+  const raw = String(roleVal || "").trim().toLowerCase();
+  if (raw === "kurucu") return "Kurucu";
+  if (raw === "yönetici" || raw === "yonetici") return "Yönetici";
+  if (raw === "moderatör" || raw === "moderator") return "Moderatör";
+  if (raw === "dj / yayın" || raw === "dj" || raw === "yayıncı" || raw === "yayinci") return "DJ / Yayın";
+  if (raw === "vip üye" || raw === "vip uye" || raw === "vip") return "VIP Üye";
+  if (raw === "kayıtlı üye" || raw === "kayitli uye" || raw === "üye" || raw === "uye") return "Kayıtlı Üye";
+  return "Misafir Üye";
+}
+
+function sanitizeImageUrl(urlVal) {
+  const trimmed = String(urlVal || "").trim();
+  if (!trimmed || trimmed.length > 2048) return "";
+  if (/^https?:\/\//i.test(trimmed) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) {
+    return trimmed;
   }
-});
-
-const ROOT_DIR = __dirname;
-const PUBLIC_DIR = path.join(ROOT_DIR, "public");
-const DB_FILE = path.join(ROOT_DIR, "users-db.json");
-const FOUNDER_FILE = path.join(ROOT_DIR, "founder.json");
-const SETTINGS_FILE = path.join(ROOT_DIR, "settings.json");
-
-if (!fs.existsSync(PUBLIC_DIR)) {
-  fs.mkdirSync(PUBLIC_DIR, { recursive: true });
+  return "";
 }
 
-function resolveIndexHtml() {
-  const publicIndex = path.join(PUBLIC_DIR, "index.html");
-  const rootIndex = path.join(ROOT_DIR, "index.html");
-  if (fs.existsSync(publicIndex)) return publicIndex;
-  if (fs.existsSync(rootIndex)) return rootIndex;
-  return publicIndex;
-}
+function sanitizeRoomBackground(bg) {
+  if (!bg || typeof bg !== "object") return null;
+  const preset = ["aurora", "sunset", "cybergrid", "custom", "default"].includes(bg.preset)
+    ? bg.preset
+    : "custom";
+  const color = HEX_COLOR_RE.test(bg.color || "") ? bg.color : "";
+  const gradient = typeof bg.gradient === "string" ? bg.gradient.slice(0, 400) : "";
+  const imageUrl = sanitizeImageUrl(bg.imageUrl);
 
-app.use(express.static(PUBLIC_DIR));
-
-app.get("/", (_req, res) => {
-  const targetHtml = resolveIndexHtml();
-  if (fs.existsSync(targetHtml)) {
-    return res.sendFile(targetHtml);
-  }
-  return res.status(404).send("index.html bulunamadi. Lutfen public/index.html dosyasini olusturun.");
-});
-
-function readJson(filePath, fallback) {
-  try {
-    if (fs.existsSync(filePath)) {
-      const raw = fs.readFileSync(filePath, "utf8").trim();
-      if (raw) return JSON.parse(raw);
-    }
-  } catch (err) {
-    console.error(`[JSON OKUMA HATASI] ${path.basename(filePath)}:`, err.message);
-  }
-  return fallback;
-}
-
-function writeJson(filePath, data) {
-  try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
-  } catch (err) {
-    console.error(`[JSON YAZMA HATASI] ${path.basename(filePath)}:`, err.message);
-  }
-}
-
-const DEFAULT_SETTINGS = {
-  preset: "midnight",
-  accentColor: "#6366f1",
-  surfaceColor: "#070b14",
-  panelColor: "#0e1525",
-  roomLocked: false
-};
-
-let dbState = readJson(DB_FILE, { users: [] });
-if (!Array.isArray(dbState.users)) dbState.users = [];
-
-let founderRecord = readJson(FOUNDER_FILE, null);
-let siteSettings = {
-  ...DEFAULT_SETTINGS,
-  ...readJson(SETTINGS_FILE, {})
-};
-
-const guestSessions = new Map();
-const roomPasswords = new Map();
-
-function saveDb() {
-  writeJson(DB_FILE, dbState);
-}
-
-function saveSettings() {
-  writeJson(SETTINGS_FILE, siteSettings);
+  if (!color && !gradient && !imageUrl) return null;
+  return { preset, color, gradient, imageUrl };
 }
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
-  const hash = crypto.scryptSync(String(password), salt, 64).toString("hex");
-  return `${salt}:${hash}`;
+  const derived = crypto.scryptSync(String(password), salt, 64).toString("hex");
+  return `${salt}:${derived}`;
 }
 
 function verifyPassword(password, storedHash) {
   if (!storedHash || !storedHash.includes(":")) return false;
-  const [salt, originalHex] = storedHash.split(":");
+  const [salt, keyHex] = storedHash.split(":");
   const derivedBuf = crypto.scryptSync(String(password), salt, 64);
-  const originalBuf = Buffer.from(originalHex, "hex");
-  if (derivedBuf.length !== originalBuf.length) return false;
-  return crypto.timingSafeEqual(derivedBuf, originalBuf);
+  const keyBuf = Buffer.from(keyHex, "hex");
+  if (derivedBuf.length !== keyBuf.length) return false;
+  return crypto.timingSafeEqual(derivedBuf, keyBuf);
+}
+
+function createToken() {
+  return crypto.randomBytes(24).toString("hex");
+}
+
+function nowTimeStr() {
+  return new Date().toLocaleTimeString("tr-TR", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: { origin: "*" }
+});
+
+app.use(express.json({ limit: "256kb" }));
+app.use(express.static(path.join(__dirname, "public")));
+
+const accounts = new Map();
+const sessions = new Map();
+const privateRooms = new Map();
+
+let state = {
+  settings: {
+    preset: "midnight",
+    accentColor: "#6366f1",
+    surfaceColor: "#070b14",
+    panelColor: "#0e1525",
+    roomLocked: false,
+    roomBackgrounds: {}
+  }
+};
+
+function loadState() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (fs.existsSync(STATE_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
+      if (raw.settings) {
+        state.settings = {
+          ...state.settings,
+          ...raw.settings,
+          roomBackgrounds:
+            raw.settings.roomBackgrounds && typeof raw.settings.roomBackgrounds === "object"
+              ? raw.settings.roomBackgrounds
+              : {}
+        };
+      }
+      if (Array.isArray(raw.accounts)) {
+        for (const acc of raw.accounts) {
+          accounts.set(acc.id, {
+            ...acc,
+            role: normalizeRoleName(acc.role),
+            vipColor: HEX_COLOR_RE.test(acc.vipColor || "") ? acc.vipColor : "#ff2a85"
+          });
+        }
+      }
+    }
+  } catch (err) {
+    console.error("Durum dosyası okunamadı:", err.message);
+  }
+}
+
+function saveState() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const payload = {
+      settings: state.settings,
+      accounts: Array.from(accounts.values())
+    };
+    fs.writeFileSync(STATE_FILE, JSON.stringify(payload, null, 2), "utf8");
+  } catch (err) {
+    console.error("Durum dosyası kaydedilemedi:", err.message);
+  }
+}
+
+loadState();
+
+function getPublicSettings() {
+  return {
+    preset: state.settings.preset,
+    accentColor: state.settings.accentColor,
+    surfaceColor: state.settings.surfaceColor,
+    panelColor: state.settings.panelColor,
+    roomLocked: Boolean(state.settings.roomLocked),
+    roomBackgrounds: state.settings.roomBackgrounds || {}
+  };
+}
+
+function getAccountsSummary() {
+  return Array.from(accounts.values()).map((acc) => ({
+    id: acc.id,
+    username: acc.username,
+    role: normalizeRoleName(acc.role),
+    muted: Boolean(acc.muted),
+    banned: Boolean(acc.banned),
+    vipColor: HEX_COLOR_RE.test(acc.vipColor || "") ? acc.vipColor : "#ff2a85"
+  }));
+}
+
+function emitAdminStateToManagers() {
+  const summary = {
+    accounts: getAccountsSummary(),
+    settings: getPublicSettings()
+  };
+  for (const [, s] of io.sockets.sockets) {
+    if (FULL_ADMIN_ROLES.has(s.data.role)) {
+      s.emit("admin-state", summary);
+    }
+  }
+}
+
+function getOnlineUsersList() {
+  const list = [];
+  for (const [id, s] of io.sockets.sockets) {
+    if (!s.data || !s.data.authenticated) continue;
+    list.push({
+      id,
+      username: s.data.username,
+      role: normalizeRoleName(s.data.role),
+      isGuest: Boolean(s.data.isGuest),
+      accountId: s.data.accountId || null,
+      room: s.data.room || "genel",
+      muted: Boolean(s.data.muted),
+      micActive: Boolean(s.data.micActive),
+      remainingMicSeconds: typeof s.data.remainingMicSeconds === "number" ? s.data.remainingMicSeconds : 300,
+      handRaised: Boolean(s.data.handRaised),
+      vipColor: HEX_COLOR_RE.test(s.data.vipColor || "") ? s.data.vipColor : "#ff2a85"
+    });
+  }
+  return list;
+}
+
+function broadcastUsers() {
+  io.emit("users-update", getOnlineUsersList());
 }
 
 function findAccountByUsername(username) {
   const target = String(username || "").trim().toLowerCase();
-  if (!target) return null;
-  return dbState.users.find((u) => String(u.username || "").toLowerCase() === target) || null;
-}
-
-function findAccountByToken(token) {
-  const cleanToken = String(token || "").trim();
-  if (!cleanToken) return null;
-  if (guestSessions.has(cleanToken)) {
-    return guestSessions.get(cleanToken);
+  for (const acc of accounts.values()) {
+    if (acc.username.toLowerCase() === target) return acc;
   }
-  return dbState.users.find((u) => u.sessionToken === cleanToken) || null;
+  return null;
 }
-
-function isFounderUsername(username) {
-  if (!founderRecord || !founderRecord.username) return false;
-  return String(username || "").trim().toLowerCase() === String(founderRecord.username).trim().toLowerCase();
-}
-
-function resolveAccountRole(account) {
-  if (!account || account.isGuest) return "Misafir Üye";
-  if (isFounderUsername(account.username)) return "Kurucu";
-  if (account.role === "Yönetici") return "Yönetici";
-  return "Misafir Üye";
-}
-
-function hasAdminAccess(role) {
-  return role === "Kurucu" || role === "Yönetici";
-}
-
-app.get("/health", (_req, res) => {
-  res.status(200).json({
-    ok: true,
-    users: dbState.users.length,
-    guests: guestSessions.size,
-    hasIndexHtml: fs.existsSync(resolveIndexHtml())
-  });
-});
 
 app.get("/api/settings", (_req, res) => {
-  res.status(200).json({ ok: true, settings: siteSettings });
+  res.json({ ok: true, settings: getPublicSettings() });
 });
 
 app.post("/api/auth/register", (req, res) => {
-  const username = String(req.body?.username || "").trim().slice(0, 24);
+  const username = String(req.body?.username || "").trim();
   const password = String(req.body?.password || "");
 
-  if (username.length < 2) {
-    return res.status(400).json({ ok: false, error: "Kullanıcı adı en az 2 karakter olmalı." });
+  if (username.length < 2 || username.length > 24) {
+    return res.status(400).json({ ok: false, error: "Kullanıcı adı 2-24 karakter olmalıdır." });
   }
   if (password.length < 4) {
-    return res.status(400).json({ ok: false, error: "Şifre en az 4 karakter olmalı." });
+    return res.status(400).json({ ok: false, error: "Şifre en az 4 karakter olmalıdır." });
   }
   if (findAccountByUsername(username)) {
     return res.status(409).json({ ok: false, error: "Bu kullanıcı adı zaten kayıtlı." });
   }
 
-  const isFirstEver = dbState.users.length === 0 && !founderRecord;
-  const sessionToken = crypto.randomBytes(24).toString("hex");
-  const initialRole = isFirstEver ? "Kurucu" : "Misafir Üye";
-
-  const newAccount = {
+  const isFirstAccount = accounts.size === 0;
+  const account = {
     id: crypto.randomUUID(),
     username,
     passwordHash: hashPassword(password),
-    role: initialRole,
-    banned: false,
+    role: isFirstAccount ? "Kurucu" : "Kayıtlı Üye",
     muted: false,
-    sessionToken,
+    banned: false,
+    vipColor: "#ff2a85",
     createdAt: new Date().toISOString()
   };
 
-  dbState.users.push(newAccount);
-  saveDb();
+  accounts.set(account.id, account);
+  saveState();
 
-  if (isFirstEver) {
-    founderRecord = { username, token: sessionToken };
-    writeJson(FOUNDER_FILE, founderRecord);
-  }
+  const sessionToken = createToken();
+  sessions.set(sessionToken, {
+    accountId: account.id,
+    isGuest: false,
+    username: account.username,
+    role: account.role
+  });
 
-  return res.status(201).json({
+  res.json({
     ok: true,
+    settings: getPublicSettings(),
     user: {
-      id: newAccount.id,
-      username: newAccount.username,
-      role: resolveAccountRole(newAccount),
-      muted: false,
+      sessionToken,
+      accountId: account.id,
+      username: account.username,
+      role: account.role,
       isGuest: false,
-      sessionToken: newAccount.sessionToken
-    },
-    settings: siteSettings
+      muted: account.muted,
+      vipColor: account.vipColor
+    }
   });
 });
 
 app.post("/api/auth/login", (req, res) => {
   const username = String(req.body?.username || "").trim();
   const password = String(req.body?.password || "");
-
   const account = findAccountByUsername(username);
+
   if (!account || !verifyPassword(password, account.passwordHash)) {
     return res.status(401).json({ ok: false, error: "Kullanıcı adı veya şifre hatalı." });
   }
   if (account.banned) {
-    return res.status(403).json({ ok: false, error: "Hesabınız yönetici tarafından engellenmiş." });
+    return res.status(403).json({ ok: false, error: "Bu hesap yönetim tarafından engellenmiş." });
   }
 
-  account.sessionToken = crypto.randomBytes(24).toString("hex");
-  account.role = resolveAccountRole(account);
-  saveDb();
+  account.role = normalizeRoleName(account.role);
+  const sessionToken = createToken();
+  sessions.set(sessionToken, {
+    accountId: account.id,
+    isGuest: false,
+    username: account.username,
+    role: account.role
+  });
 
-  return res.status(200).json({
+  res.json({
     ok: true,
+    settings: getPublicSettings(),
     user: {
-      id: account.id,
+      sessionToken,
+      accountId: account.id,
       username: account.username,
       role: account.role,
-      muted: Boolean(account.muted),
       isGuest: false,
-      sessionToken: account.sessionToken
-    },
-    settings: siteSettings
+      muted: Boolean(account.muted),
+      vipColor: account.vipColor || "#ff2a85"
+    }
   });
 });
 
 app.post("/api/auth/guest", (req, res) => {
-  const rawName = String(req.body?.username || "").trim().slice(0, 24);
-  const randomSuffix = crypto.randomInt(100, 999);
-  const username = rawName.length >= 2 ? rawName : `Misafir_${randomSuffix}`;
+  const rawName = String(req.body?.username || "").trim();
+  const cleanBase = rawName.replace(/[^a-zA-Z0-9_çğıöşüÇĞİÖŞÜ-]/g, "").slice(0, 16);
+  const suffix = Math.floor(100 + Math.random() * 900);
+  const guestName = cleanBase ? `${cleanBase}_${suffix}` : `Misafir_${suffix}`;
 
-  if (findAccountByUsername(username)) {
-    return res.status(409).json({
-      ok: false,
-      error: "Bu isim kayıtlı bir üyeye ait. Farklı bir misafir adı yazın."
-    });
-  }
-
-  const guestToken = `guest_${crypto.randomBytes(18).toString("hex")}`;
-  const guestAccount = {
-    id: `guest-${crypto.randomUUID()}`,
-    username,
-    role: "Misafir Üye",
-    muted: false,
-    banned: false,
+  const sessionToken = createToken();
+  sessions.set(sessionToken, {
+    accountId: null,
     isGuest: true,
-    sessionToken: guestToken
-  };
+    username: guestName,
+    role: "Misafir Üye"
+  });
 
-  guestSessions.set(guestToken, guestAccount);
-
-  return res.status(200).json({
+  res.json({
     ok: true,
+    settings: getPublicSettings(),
     user: {
-      id: guestAccount.id,
-      username: guestAccount.username,
+      sessionToken,
+      accountId: null,
+      username: guestName,
       role: "Misafir Üye",
-      muted: false,
       isGuest: true,
-      sessionToken: guestToken
-    },
-    settings: siteSettings
+      muted: false,
+      vipColor: "#ff2a85"
+    }
   });
 });
 
-app.use("/api", (_req, res) => {
-  res.status(404).json({ ok: false, error: "API uç noktası bulunamadı." });
-});
-
-const onlineSockets = new Map();
-
-function getOnlineUsersList() {
-  return Array.from(onlineSockets.values()).map((entry) => ({
-    id: entry.socketId,
-    accountId: entry.accountId,
-    username: entry.username,
-    role: entry.role,
-    room: entry.room,
-    muted: Boolean(entry.muted),
-    isGuest: Boolean(entry.isGuest),
-    handRaised: Boolean(entry.handRaised),
-    micActive: Boolean(entry.micActive),
-    remainingMicSeconds: typeof entry.remainingMicSeconds === "number" ? entry.remainingMicSeconds : 300,
-    blockedIds: Array.isArray(entry.blockedIds) ? entry.blockedIds : []
-  }));
-}
-
-function getAllAccountsSummary() {
-  return dbState.users.map((u) => ({
-    id: u.id,
-    username: u.username,
-    role: resolveAccountRole(u),
-    muted: Boolean(u.muted),
-    banned: Boolean(u.banned),
-    createdAt: u.createdAt
-  }));
-}
-
-function emitAdminPanelState(targetSocketId = null) {
-  const payload = {
-    accounts: getAllAccountsSummary(),
-    settings: siteSettings
+io.on("connection", (socket) => {
+  socket.data = {
+    authenticated: false,
+    room: "genel",
+    blockedIds: new Set(),
+    micActive: false,
+    remainingMicSeconds: 300,
+    handRaised: false,
+    vipColor: "#ff2a85"
   };
 
-  if (targetSocketId) {
-    io.to(targetSocketId).emit("admin-state", payload);
-    return;
-  }
+  function attemptRoomJoin(requestedRoom, password = "") {
+    const cleanRoom = String(requestedRoom || "genel").trim().slice(0, 32) || "genel";
+    const isManager = FULL_ADMIN_ROLES.has(socket.data.role);
 
-  for (const entry of onlineSockets.values()) {
-    if (hasAdminAccess(entry.role)) {
-      io.to(entry.socketId).emit("admin-state", payload);
+    if (state.settings.roomLocked && !isManager) {
+      socket.emit("room-error", { message: "Odalar şu anda yönetim tarafından kilitlenmiş." });
+      return false;
     }
-  }
-}
 
-function validateAndEnterRoom(socket, entry, requestedRoom, password = "") {
-  const cleanRoom = String(requestedRoom || "genel").trim().slice(0, 32) || "genel";
-  const cleanPass = String(password || "").trim();
-
-  if (siteSettings.roomLocked && !hasAdminAccess(entry.role)) {
-    socket.emit("room-error", { message: "Odalar şu anda yönetim tarafından kilitlendi." });
-    return false;
-  }
-
-  if (roomPasswords.has(cleanRoom)) {
-    const savedPass = roomPasswords.get(cleanRoom);
-    if (savedPass && savedPass !== cleanPass && !hasAdminAccess(entry.role)) {
+    const existingPass = privateRooms.get(cleanRoom);
+    if (existingPass && existingPass !== String(password || "")) {
       socket.emit("room-error", { message: `#${cleanRoom} odası şifreli. Doğru şifreyi girin.` });
       return false;
     }
-  } else if (cleanPass && !["genel", "sohbet", "oyun", "muzik"].includes(cleanRoom)) {
-    roomPasswords.set(cleanRoom, cleanPass);
-  }
 
-  if (entry.room && entry.room !== cleanRoom) {
-    socket.leave(entry.room);
-    socket.to(entry.room).emit("system-message", {
-      room: entry.room,
-      text: `${entry.username} odadan ayrıldı.`
+    if (!existingPass && String(password || "").trim()) {
+      privateRooms.set(cleanRoom, String(password || "").trim());
+    }
+
+    const prevRoom = socket.data.room;
+    if (prevRoom && prevRoom !== cleanRoom) {
+      socket.leave(prevRoom);
+      socket.to(prevRoom).emit("system-message", {
+        room: prevRoom,
+        text: `${socket.data.username} odadan ayrıldı.`
+      });
+    }
+
+    socket.data.room = cleanRoom;
+    socket.join(cleanRoom);
+    socket.to(cleanRoom).emit("system-message", {
+      room: cleanRoom,
+      text: `${socket.data.username} odaya katıldı.`
     });
+
+    const roomBg = state.settings.roomBackgrounds?.[cleanRoom] || null;
+    socket.emit("room-background-update", {
+      room: cleanRoom,
+      background: roomBg
+    });
+
+    broadcastUsers();
+    return true;
   }
 
-  entry.room = cleanRoom;
-  socket.join(cleanRoom);
-  return true;
-}
-
-io.on("connection", (socket) => {
-  socket.emit("theme-update", siteSettings);
-
-  socket.on("join-chat", (payload = {}) => {
-    const token = String(payload.sessionToken || "");
-    const account = findAccountByToken(token);
-
-    if (!account) {
-      socket.emit("auth-required", { error: "Oturum süresi doldu veya geçersiz. Lütfen tekrar giriş yapın." });
+  socket.on("join-chat", ({ sessionToken, room, password, vipColor }) => {
+    const sess = sessions.get(sessionToken);
+    if (!sess) {
+      socket.emit("auth-required", { error: "Oturum bulunamadı, lütfen giriş yapın." });
       return;
     }
 
-    if (account.banned) {
-      socket.emit("auth-required", { error: "Hesabınız yönetici tarafından engellenmiş." });
-      return;
+    let role = normalizeRoleName(sess.role);
+    let muted = false;
+    let resolvedVipColor = HEX_COLOR_RE.test(vipColor || "") ? vipColor : "#ff2a85";
+
+    if (!sess.isGuest && sess.accountId) {
+      const acc = accounts.get(sess.accountId);
+      if (!acc || acc.banned) {
+        socket.emit("auth-required", { error: "Hesap erişime kapalı." });
+        return;
+      }
+      role = normalizeRoleName(acc.role);
+      muted = Boolean(acc.muted);
+      if (HEX_COLOR_RE.test(vipColor || "")) {
+        acc.vipColor = vipColor;
+        resolvedVipColor = vipColor;
+        saveState();
+      } else if (HEX_COLOR_RE.test(acc.vipColor || "")) {
+        resolvedVipColor = acc.vipColor;
+      }
     }
 
-    const isGuest = Boolean(account.isGuest);
-    const effectiveRole = isGuest ? "Misafir Üye" : resolveAccountRole(account);
+    socket.data.authenticated = true;
+    socket.data.sessionToken = sessionToken;
+    socket.data.accountId = sess.accountId || null;
+    socket.data.isGuest = Boolean(sess.isGuest);
+    socket.data.username = sess.username;
+    socket.data.role = role;
+    socket.data.muted = muted;
+    socket.data.vipColor = resolvedVipColor;
 
-    if (!isGuest) {
-      account.role = effectiveRole;
-      saveDb();
-    }
-
-    const previous = onlineSockets.get(socket.id);
-    const entry = {
-      socketId: socket.id,
-      accountId: account.id,
-      username: account.username,
-      role: effectiveRole,
-      room: previous?.room || "",
-      muted: Boolean(account.muted),
-      isGuest,
-      handRaised: Boolean(previous?.handRaised),
-      micActive: Boolean(previous?.micActive),
-      remainingMicSeconds: typeof previous?.remainingMicSeconds === "number" ? previous.remainingMicSeconds : 300,
-      blockedIds: previous && Array.isArray(previous.blockedIds) ? previous.blockedIds : []
-    };
-
-    const targetRoom = String(payload.room || "genel").trim().slice(0, 32) || "genel";
-    const entered = validateAndEnterRoom(socket, entry, targetRoom, payload.password || "");
-    if (!entered) {
-      entry.room = "genel";
-      socket.join("genel");
-    }
-
-    onlineSockets.set(socket.id, entry);
+    attemptRoomJoin(room || socket.data.room || "genel", password || "");
 
     socket.emit("welcome", {
       user: {
-        id: socket.id,
-        accountId: account.id,
-        username: account.username,
-        role: effectiveRole,
-        muted: Boolean(account.muted),
-        isGuest,
-        sessionToken: token
+        accountId: socket.data.accountId,
+        username: socket.data.username,
+        role: socket.data.role,
+        isGuest: socket.data.isGuest,
+        muted: socket.data.muted,
+        vipColor: socket.data.vipColor
       },
       users: getOnlineUsersList(),
-      settings: siteSettings
+      settings: getPublicSettings()
     });
 
-    io.emit("users-update", getOnlineUsersList());
-    socket.to(entry.room).emit("system-message", {
-      room: entry.room,
-      text: `${account.username} odaya katıldı.`
-    });
-
-    if (hasAdminAccess(effectiveRole)) {
-      emitAdminPanelState(socket.id);
+    if (FULL_ADMIN_ROLES.has(socket.data.role)) {
+      emitAdminStateToManagers();
     }
   });
 
-  socket.on("join-room", (payload = {}) => {
-    const current = onlineSockets.get(socket.id);
-    if (!current) return;
-
-    const ok = validateAndEnterRoom(socket, current, payload.room, payload.password || "");
-    if (!ok) return;
-
-    onlineSockets.set(socket.id, current);
-    io.emit("users-update", getOnlineUsersList());
-    socket.to(current.room).emit("system-message", {
-      room: current.room,
-      text: `${current.username} odaya katıldı.`
-    });
+  socket.on("join-room", ({ room, password }) => {
+    if (!socket.data.authenticated) return;
+    attemptRoomJoin(room, password);
   });
 
-  socket.on("hand-raise", (payload = {}) => {
-    const current = onlineSockets.get(socket.id);
-    if (!current) return;
-    current.handRaised = Boolean(payload.raised);
-    onlineSockets.set(socket.id, current);
-    io.emit("users-update", getOnlineUsersList());
+  socket.on("update-blocks", ({ blockedIds }) => {
+    if (!socket.data.authenticated) return;
+    socket.data.blockedIds = new Set(Array.isArray(blockedIds) ? blockedIds : []);
   });
 
-  socket.on("mic-state", (payload = {}) => {
-    const current = onlineSockets.get(socket.id);
-    if (!current) return;
-    current.micActive = Boolean(payload.active);
-    if (typeof payload.remainingSeconds === "number") {
-      current.remainingMicSeconds = Math.max(0, Math.min(300, Math.floor(payload.remainingSeconds)));
+  socket.on("update-vip-color", ({ color }) => {
+    if (!socket.data.authenticated) return;
+    if (!HEX_COLOR_RE.test(color || "")) return;
+    socket.data.vipColor = color;
+    if (!socket.data.isGuest && socket.data.accountId && accounts.has(socket.data.accountId)) {
+      const acc = accounts.get(socket.data.accountId);
+      acc.vipColor = color;
+      saveState();
     }
-    onlineSockets.set(socket.id, current);
-    io.emit("users-update", getOnlineUsersList());
-  });
-
-  socket.on("room-message", (payload = {}) => {
-    const sender = onlineSockets.get(socket.id);
-    if (!sender || sender.muted) return;
-
-    const text = String(payload.text || "").trim().slice(0, 1000);
-    if (!text) return;
-
-    const targetRoom = String(payload.room || sender.room || "genel").trim().slice(0, 32) || "genel";
-    io.to(targetRoom).emit("room-message", {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      fromId: sender.socketId,
-      fromName: sender.username,
-      role: sender.role,
-      room: targetRoom,
-      text,
-      time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+    io.emit("vip-color-update", {
+      accountId: socket.data.accountId,
+      socketId: socket.id,
+      color
     });
+    broadcastUsers();
   });
 
-  socket.on("dm-message", (payload = {}) => {
-    const sender = onlineSockets.get(socket.id);
-    const receiver = onlineSockets.get(String(payload.toId || ""));
-    const text = String(payload.text || "").trim().slice(0, 1000);
-    if (!sender || !receiver || !text || sender.muted) return;
-
-    if (Array.isArray(receiver.blockedIds) && receiver.blockedIds.includes(sender.socketId)) {
+  socket.on("mic-state", ({ active, remainingSeconds }) => {
+    if (!socket.data.authenticated) return;
+    if (socket.data.muted && active) {
+      socket.data.micActive = false;
+      broadcastUsers();
       return;
     }
+    socket.data.micActive = Boolean(active);
+    if (typeof remainingSeconds === "number" && !Number.isNaN(remainingSeconds)) {
+      socket.data.remainingMicSeconds = Math.max(0, Math.min(300, Math.floor(remainingSeconds)));
+    }
+    broadcastUsers();
+  });
 
-    const dmPayload = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      fromId: sender.socketId,
-      fromName: sender.username,
-      toId: receiver.socketId,
-      toName: receiver.username,
-      text,
-      time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+  socket.on("hand-raise", ({ raised }) => {
+    if (!socket.data.authenticated) return;
+    socket.data.handRaised = Boolean(raised);
+    broadcastUsers();
+  });
+
+  socket.on("room-message", ({ room, text, vipColor }) => {
+    if (!socket.data.authenticated || socket.data.muted) return;
+    const cleanText = String(text || "").trim().slice(0, 1000);
+    if (!cleanText) return;
+
+    const targetRoom = String(room || socket.data.room || "genel");
+    const msgId = `msg_${crypto.randomUUID()}`;
+    const activeVipColor = HEX_COLOR_RE.test(vipColor || "") ? vipColor : socket.data.vipColor;
+
+    const payload = {
+      id: msgId,
+      room: targetRoom,
+      fromId: socket.id,
+      accountId: socket.data.accountId,
+      fromName: socket.data.username,
+      role: normalizeRoleName(socket.data.role),
+      vipColor: activeVipColor,
+      text: cleanText,
+      time: nowTimeStr()
     };
 
-    socket.emit("dm-message", dmPayload);
-    if (receiver.socketId !== sender.socketId) {
-      io.to(receiver.socketId).emit("dm-message", dmPayload);
+    for (const [, s] of io.sockets.sockets) {
+      if (s.data.authenticated && s.data.room === targetRoom && !s.data.blockedIds?.has(socket.id)) {
+        s.emit("room-message", payload);
+      }
     }
   });
 
-  socket.on("room-invite", (payload = {}) => {
-    const sender = onlineSockets.get(socket.id);
-    const target = onlineSockets.get(String(payload.toId || ""));
-    if (!sender || !target) return;
+  socket.on("message-reaction", ({ messageId, room, emoji }) => {
+    if (!socket.data.authenticated) return;
+    const cleanId = String(messageId || "").trim().slice(0, 80);
+    const cleanEmoji = String(emoji || "").trim().slice(0, 16);
+    if (!cleanId || !cleanEmoji) return;
 
-    if (Array.isArray(target.blockedIds) && target.blockedIds.includes(sender.socketId)) {
-      return;
+    const targetRoom = String(room || socket.data.room || "genel");
+    for (const [, s] of io.sockets.sockets) {
+      if (s.data.authenticated && s.data.room === targetRoom && !s.data.blockedIds?.has(socket.id)) {
+        s.emit("message-reaction", {
+          messageId: cleanId,
+          room: targetRoom,
+          emoji: cleanEmoji,
+          fromId: socket.id,
+          fromName: socket.data.username
+        });
+      }
     }
+  });
 
-    io.to(target.socketId).emit("room-invite", {
-      fromId: sender.socketId,
-      fromName: sender.username,
-      room: String(payload.room || sender.room || "genel"),
-      password: String(payload.password || "")
+  socket.on("dm-message", ({ toId, text }) => {
+    if (!socket.data.authenticated || socket.data.muted) return;
+    const cleanText = String(text || "").trim().slice(0, 1000);
+    const targetSocket = io.sockets.sockets.get(toId);
+    if (!cleanText || !targetSocket || !targetSocket.data.authenticated) return;
+    if (targetSocket.data.blockedIds?.has(socket.id)) return;
+
+    const dmPayload = {
+      fromId: socket.id,
+      toId: targetSocket.id,
+      fromName: socket.data.username,
+      text: cleanText,
+      time: nowTimeStr()
+    };
+
+    targetSocket.emit("dm-message", dmPayload);
+    socket.emit("dm-message", dmPayload);
+  });
+
+  socket.on("room-invite", ({ toId, room, password }) => {
+    if (!socket.data.authenticated) return;
+    const targetSocket = io.sockets.sockets.get(toId);
+    if (!targetSocket || !targetSocket.data.authenticated) return;
+    if (targetSocket.data.blockedIds?.has(socket.id)) return;
+
+    targetSocket.emit("room-invite", {
+      fromId: socket.id,
+      fromName: socket.data.username,
+      room: String(room || socket.data.room || "genel"),
+      password: String(password || "")
     });
   });
 
   socket.on("music-sync", (payload = {}) => {
-    const sender = onlineSockets.get(socket.id);
-    if (!sender) return;
-    const targetRoom = String(payload.room || sender.room || "genel");
-    io.to(targetRoom).emit("music-sync", {
-      room: targetRoom,
-      action: payload.action === "pause" ? "pause" : "play",
-      url: String(payload.url || "").slice(0, 500),
-      time: Number(payload.time) || 0,
-      by: sender.username
-    });
-  });
-
-  socket.on("webrtc-offer", (payload = {}) => {
-    const targetId = String(payload.toId || "");
-    if (!targetId || !payload.offer) return;
-    io.to(targetId).emit("webrtc-offer", {
-      fromId: socket.id,
-      offer: payload.offer
-    });
-  });
-
-  socket.on("webrtc-answer", (payload = {}) => {
-    const targetId = String(payload.toId || "");
-    if (!targetId || !payload.answer) return;
-    io.to(targetId).emit("webrtc-answer", {
-      fromId: socket.id,
-      answer: payload.answer
-    });
-  });
-
-  socket.on("webrtc-ice", (payload = {}) => {
-    const targetId = String(payload.toId || "");
-    if (!targetId || !payload.candidate) return;
-    io.to(targetId).emit("webrtc-ice", {
-      fromId: socket.id,
-      candidate: payload.candidate
-    });
-  });
-
-  socket.on("update-blocks", (payload = {}) => {
-    const user = onlineSockets.get(socket.id);
-    if (!user) return;
-    user.blockedIds = Array.isArray(payload.blockedIds) ? payload.blockedIds.map(String) : [];
-    onlineSockets.set(socket.id, user);
-    io.emit("users-update", getOnlineUsersList());
-  });
-
-  socket.on("kick-user", (payload = {}) => {
-    const actor = onlineSockets.get(socket.id);
-    const target = onlineSockets.get(String(payload.targetSocketId || ""));
-    if (!actor || !hasAdminAccess(actor.role) || !target || target.role === "Kurucu") return;
-
-    io.to(target.socketId).emit("kicked", {
-      reason: `${actor.username} (${actor.role}) tarafından odadan çıkarıldınız.`
-    });
-  });
-
-  socket.on("update-theme", (payload = {}) => {
-    const actor = onlineSockets.get(socket.id);
-    if (!actor || !hasAdminAccess(actor.role)) return;
-
-    const hexRegex = /^#[0-9a-fA-F]{6}$/;
-    siteSettings = {
-      ...siteSettings,
-      preset: String(payload.preset || siteSettings.preset || "midnight").slice(0, 30),
-      accentColor: hexRegex.test(payload.accentColor || "") ? payload.accentColor : siteSettings.accentColor,
-      surfaceColor: hexRegex.test(payload.surfaceColor || "") ? payload.surfaceColor : siteSettings.surfaceColor,
-      panelColor: hexRegex.test(payload.panelColor || "") ? payload.panelColor : siteSettings.panelColor
-    };
-    saveSettings();
-
-    io.emit("theme-update", siteSettings);
-    emitAdminPanelState();
-  });
-
-  socket.on("admin-set-role", (payload = {}) => {
-    const actor = onlineSockets.get(socket.id);
-    if (!actor || actor.role !== "Kurucu") return;
-
-    const targetAccount = dbState.users.find((u) => u.id === payload.accountId);
-    if (!targetAccount || isFounderUsername(targetAccount.username)) return;
-
-    const nextRole = payload.role === "Yönetici" ? "Yönetici" : "Misafir Üye";
-    targetAccount.role = nextRole;
-    saveDb();
-
-    for (const entry of onlineSockets.values()) {
-      if (entry.accountId === targetAccount.id) {
-        entry.role = nextRole;
-        io.to(entry.socketId).emit("role-updated", { role: nextRole });
-      }
-    }
-
-    io.emit("users-update", getOnlineUsersList());
-    emitAdminPanelState();
-  });
-
-  socket.on("admin-action", (payload = {}) => {
-    const actor = onlineSockets.get(socket.id);
-    if (!actor || !hasAdminAccess(actor.role)) return;
-
-    const action = String(payload.action || "");
-
-    if (action === "toggle-room-lock") {
-      siteSettings.roomLocked = !siteSettings.roomLocked;
-      saveSettings();
-      io.emit("theme-update", siteSettings);
-      io.emit("system-message", {
-        room: actor.room,
-        text: siteSettings.roomLocked
-          ? "Odalar yönetim panelinden kilitlendi."
-          : "Oda kilidi kaldırıldı."
-      });
-      emitAdminPanelState();
+    if (!socket.data.authenticated) return;
+    if (!DJ_ROLES.has(normalizeRoleName(socket.data.role))) {
+      socket.emit("room-error", { message: "Müzik yayını senkronu için DJ / Yayın, Moderatör veya Yönetici yetkisi gerekir." });
       return;
     }
 
-    const targetAccount = dbState.users.find((u) => u.id === payload.accountId);
-    if (!targetAccount || isFounderUsername(targetAccount.username)) return;
+    const targetRoom = String(payload.room || socket.data.room || "genel");
+    io.to(targetRoom).emit("music-sync", {
+      room: targetRoom,
+      action: payload.action === "pause" ? "pause" : "play",
+      url: String(payload.url || "").slice(0, 1000),
+      time: Number(payload.time) || 0,
+      by: socket.data.username
+    });
+  });
+
+  socket.on("mod-room-action", ({ action, targetSocketId, room }) => {
+    if (!socket.data.authenticated) return;
+    const actorRole = normalizeRoleName(socket.data.role);
+    if (!MOD_ROLES.has(actorRole)) return;
+
+    const targetSocket = io.sockets.sockets.get(targetSocketId);
+    if (!targetSocket || !targetSocket.data.authenticated) return;
+
+    const targetRole = normalizeRoleName(targetSocket.data.role);
+    if (FULL_ADMIN_ROLES.has(targetRole)) return;
+    if (actorRole === "Moderatör" && targetRole === "Moderatör") return;
+
+    const activeRoom = String(room || targetSocket.data.room || "genel");
+
+    if (action === "toggle-room-mute") {
+      const nextMuted = !Boolean(targetSocket.data.muted);
+      targetSocket.data.muted = nextMuted;
+      if (nextMuted) {
+        targetSocket.data.micActive = false;
+      }
+      if (!targetSocket.data.isGuest && targetSocket.data.accountId && accounts.has(targetSocket.data.accountId)) {
+        const acc = accounts.get(targetSocket.data.accountId);
+        acc.muted = nextMuted;
+        saveState();
+      }
+      targetSocket.emit("room-mute-state", { muted: nextMuted, room: activeRoom });
+      io.to(activeRoom).emit("system-message", {
+        room: activeRoom,
+        text: `${targetSocket.data.username}, ${socket.data.username} tarafından ${nextMuted ? "susturuldu" : "sesi açıldı"}.`
+      });
+      broadcastUsers();
+      emitAdminStateToManagers();
+    }
+
+    if (action === "kick-from-room") {
+      targetSocket.leave(activeRoom);
+      targetSocket.data.room = "genel";
+      targetSocket.join("genel");
+      targetSocket.emit("kicked", { reason: `#${activeRoom} odasından ${socket.data.username} tarafından çıkarıldınız.` });
+      io.to(activeRoom).emit("system-message", {
+        room: activeRoom,
+        text: `${targetSocket.data.username}, ${socket.data.username} tarafından odadan çıkarıldı.`
+      });
+      broadcastUsers();
+    }
+  });
+
+  socket.on("webrtc-offer", ({ toId, offer }) => {
+    if (!socket.data.authenticated || !toId || !offer) return;
+    const target = io.sockets.sockets.get(toId);
+    if (target && !target.data.blockedIds?.has(socket.id)) {
+      target.emit("webrtc-offer", { fromId: socket.id, offer });
+    }
+  });
+
+  socket.on("webrtc-answer", ({ toId, answer }) => {
+    if (!socket.data.authenticated || !toId || !answer) return;
+    const target = io.sockets.sockets.get(toId);
+    if (target && !target.data.blockedIds?.has(socket.id)) {
+      target.emit("webrtc-answer", { fromId: socket.id, answer });
+    }
+  });
+
+  socket.on("webrtc-ice", ({ toId, candidate }) => {
+    if (!socket.data.authenticated || !toId || !candidate) return;
+    const target = io.sockets.sockets.get(toId);
+    if (target && !target.data.blockedIds?.has(socket.id)) {
+      target.emit("webrtc-ice", { fromId: socket.id, candidate });
+    }
+  });
+
+  socket.on("update-theme", (settings) => {
+    if (!socket.data.authenticated || !FULL_ADMIN_ROLES.has(normalizeRoleName(socket.data.role))) return;
+    if (settings && typeof settings === "object") {
+      state.settings = {
+        ...state.settings,
+        preset: String(settings.preset || state.settings.preset || "custom"),
+        accentColor: HEX_COLOR_RE.test(settings.accentColor || "") ? settings.accentColor : state.settings.accentColor,
+        surfaceColor: HEX_COLOR_RE.test(settings.surfaceColor || "") ? settings.surfaceColor : state.settings.surfaceColor,
+        panelColor: HEX_COLOR_RE.test(settings.panelColor || "") ? settings.panelColor : state.settings.panelColor
+      };
+      saveState();
+      io.emit("theme-update", getPublicSettings());
+      emitAdminStateToManagers();
+    }
+  });
+
+  socket.on("admin-set-room-bg", ({ room, background }) => {
+    if (!socket.data.authenticated || !FULL_ADMIN_ROLES.has(normalizeRoleName(socket.data.role))) return;
+    const cleanRoom = String(room || "").trim().slice(0, 32);
+    if (!cleanRoom) return;
+
+    if (!state.settings.roomBackgrounds || typeof state.settings.roomBackgrounds !== "object") {
+      state.settings.roomBackgrounds = {};
+    }
+
+    const sanitizedBg = sanitizeRoomBackground(background);
+    if (sanitizedBg) {
+      state.settings.roomBackgrounds[cleanRoom] = sanitizedBg;
+    } else {
+      delete state.settings.roomBackgrounds[cleanRoom];
+    }
+
+    saveState();
+    io.emit("room-background-update", {
+      room: cleanRoom,
+      background: sanitizedBg
+    });
+    emitAdminStateToManagers();
+  });
+
+  socket.on("admin-set-role", ({ accountId, role }) => {
+    const actorRole = normalizeRoleName(socket.data.role);
+    if (!FULL_ADMIN_ROLES.has(actorRole)) return;
+
+    const nextRole = normalizeRoleName(role);
+    if (!VALID_ROLES.has(nextRole) || nextRole === "Kurucu") return;
+    if (actorRole === "Yönetici" && nextRole === "Yönetici") return;
+
+    const targetAccount = accounts.get(accountId);
+    if (!targetAccount || normalizeRoleName(targetAccount.role) === "Kurucu") return;
+
+    targetAccount.role = nextRole;
+    saveState();
+
+    for (const [, s] of io.sockets.sockets) {
+      if (s.data.accountId === accountId) {
+        s.data.role = nextRole;
+        s.emit("role-updated", { accountId, role: nextRole });
+      }
+    }
+
+    broadcastUsers();
+    emitAdminStateToManagers();
+  });
+
+  socket.on("admin-action", ({ action, accountId }) => {
+    const actorRole = normalizeRoleName(socket.data.role);
+    if (!FULL_ADMIN_ROLES.has(actorRole)) return;
+
+    if (action === "toggle-room-lock") {
+      state.settings.roomLocked = !Boolean(state.settings.roomLocked);
+      saveState();
+      io.emit("theme-update", getPublicSettings());
+      emitAdminStateToManagers();
+      return;
+    }
+
+    const acc = accounts.get(accountId);
+    if (!acc || normalizeRoleName(acc.role) === "Kurucu") return;
 
     if (action === "toggle-mute") {
-      targetAccount.muted = !targetAccount.muted;
-      saveDb();
-      for (const entry of onlineSockets.values()) {
-        if (entry.accountId === targetAccount.id) {
-          entry.muted = targetAccount.muted;
-          io.to(entry.socketId).emit("system-message", {
-            room: entry.room,
-            text: targetAccount.muted ? "Yönetici tarafından susturuldunuz." : "Susturma kaldırıldı."
-          });
+      acc.muted = !Boolean(acc.muted);
+      saveState();
+      for (const [, s] of io.sockets.sockets) {
+        if (s.data.accountId === accountId) {
+          s.data.muted = acc.muted;
+          if (acc.muted) s.data.micActive = false;
+          s.emit("room-mute-state", { muted: acc.muted, room: s.data.room || "genel" });
         }
       }
     } else if (action === "toggle-ban") {
-      targetAccount.banned = !targetAccount.banned;
-      saveDb();
-      if (targetAccount.banned) {
-        for (const entry of onlineSockets.values()) {
-          if (entry.accountId === targetAccount.id) {
-            io.to(entry.socketId).emit("auth-required", { error: "Hesabınız yönetici tarafından engellendi." });
-            io.sockets.sockets.get(entry.socketId)?.disconnect(true);
+      acc.banned = !Boolean(acc.banned);
+      saveState();
+      if (acc.banned) {
+        for (const [, s] of io.sockets.sockets) {
+          if (s.data.accountId === accountId) {
+            s.emit("auth-required", { error: "Hesabınız yönetim tarafından engellendi." });
+            s.disconnect(true);
           }
         }
       }
     }
 
-    io.emit("users-update", getOnlineUsersList());
-    emitAdminPanelState();
+    broadcastUsers();
+    emitAdminStateToManagers();
   });
 
   socket.on("disconnect", () => {
-    const leaving = onlineSockets.get(socket.id);
-    onlineSockets.delete(socket.id);
-    io.emit("users-update", getOnlineUsersList());
-    if (leaving) {
-      socket.to(leaving.room).emit("system-message", {
-        room: leaving.room,
-        text: `${leaving.username} ayrıldı.`
+    if (socket.data?.authenticated && socket.data?.room) {
+      socket.to(socket.data.room).emit("system-message", {
+        room: socket.data.room,
+        text: `${socket.data.username} bağlantısı koptu.`
       });
     }
+    broadcastUsers();
   });
 });
 
-const PORT = Number(process.env.PORT) || 3000;
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`SpeakyChat sunucusu aktif: http://localhost:${PORT}`);
+server.listen(PORT, () => {
+  console.log(`SpeakyChat sunucusu http://localhost:${PORT} adresinde çalışıyor`);
 });
