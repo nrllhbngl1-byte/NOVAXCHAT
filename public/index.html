@@ -2,23 +2,24 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>NOVAXCHAT — Canlı Sohbet, Ses &amp; Ortak Deneyim</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakyChat — Canlı Sohbet &amp; Yayın</title>
   <style>
     :root {
       --bg-surface: #070b14;
       --bg-panel: #0e1525;
-      --bg-card: #162036;
-      --bg-elevated: #1c2944;
+      --bg-card: #151f36;
+      --bg-elevated: #1c2845;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --border-color: rgba(148, 163, 184, 0.16);
       --accent: #6366f1;
-      --accent-secondary: #22d3ee;
       --accent-hover: #4f46e5;
+      --border-color: rgba(148, 163, 184, 0.16);
       --danger: #f43f5e;
       --success: #10b981;
       --warning: #f59e0b;
+      --vip-neon-color: #ff2a85;
+      --vip-flash-url: none;
     }
 
     * {
@@ -27,199 +28,213 @@
       padding: 0;
     }
 
-    html {
-      max-width: 100%;
-      overflow-x: clip;
-      min-height: 100dvh;
-    }
-
-    body {
-      font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    html, body {
+      height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-surface);
       color: var(--text-main);
-      max-width: 100%;
-      min-height: 100dvh;
-      overflow-x: clip;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    button, input, select {
-      font-family: inherit;
-      max-width: 100%;
-    }
-
-    button:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-      transform: none !important;
+      overflow-x: hidden;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* KURUCU RENGARENK NEON NICK EFEKTİ */
+    /* KURUCU / YÖNETİCİ / MODERATÖR / DJ / VIP NİCK STİLLERİ */
     .founder-rainbow-nick {
-      font-weight: 900;
-      color: #ffffff !important;
-      letter-spacing: 0.03em;
-      text-shadow:
-        0 0 6px #ffffff,
-        0 0 14px #ff2a85,
-        0 0 24px #00f5d4,
-        0 0 36px #facc15;
-      animation: founderRainbowGlow 3.2s linear infinite;
-    }
-
-    @keyframes founderRainbowGlow {
-      0% {
-        filter: hue-rotate(0deg);
-        text-shadow:
-          0 0 6px #ffffff,
-          0 0 14px #ff2a85,
-          0 0 26px #a855f7;
-      }
-      50% {
-        filter: hue-rotate(180deg);
-        text-shadow:
-          0 0 7px #ffffff,
-          0 0 16px #00f5d4,
-          0 0 28px #3b82f6;
-      }
-      100% {
-        filter: hue-rotate(360deg);
-        text-shadow:
-          0 0 6px #ffffff,
-          0 0 14px #ff2a85,
-          0 0 26px #a855f7;
-      }
-    }
-
-    /* YÖNETİCİ ELEKTRİK MAVİ / İNDİGO NEON NICK EFEKTİ */
-    .moderator-neon-nick {
       font-weight: 800;
-      color: #e0f2fe !important;
-      letter-spacing: 0.025em;
+      background: linear-gradient(90deg, #ff2a5f, #ff9e00, #ffee00, #00f5a0, #00bbf9, #b5179e, #ff2a5f);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      animation: founderRainbowShift 3.2s linear infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 110, 199, 0.38));
+    }
+
+    @keyframes founderRainbowShift {
+      0% { background-position: 0% center; }
+      100% { background-position: 240% center; }
+    }
+
+    .moderator-neon-nick {
+      font-weight: 700;
+      color: #67e8f9 !important;
       text-shadow:
-        0 0 6px #38bdf8,
-        0 0 14px #818cf8,
-        0 0 24px rgba(56, 189, 248, 0.75);
-      animation: moderatorNeonPulse 2.8s ease-in-out infinite alternate;
+        0 0 6px rgba(34, 211, 238, 0.72),
+        0 0 14px rgba(59, 130, 246, 0.45);
     }
 
-    @keyframes moderatorNeonPulse {
-      0% {
-        text-shadow:
-          0 0 5px #38bdf8,
-          0 0 12px #6366f1;
-      }
-      100% {
-        text-shadow:
-          0 0 8px #7dd3fc,
-          0 0 18px #818cf8,
-          0 0 28px rgba(129, 140, 248, 0.85);
-      }
-    }
-
-    /* MODERATÖR ZÜMRÜT NEON NICK EFEKTİ */
     .moderator-lite-nick {
       font-weight: 700;
-      color: #a7f3d0 !important;
-      text-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
-    }
-
-    /* DJ / YAYIN NEON NICK EFEKTİ */
-    .dj-neon-nick {
-      font-weight: 800;
-      color: #fae8ff !important;
-      text-shadow: 0 0 8px #e879f9, 0 0 18px rgba(217, 70, 239, 0.7);
-    }
-
-    /* VIP ÜYE NEON NICK EFEKTİ (KİŞİSEL RENK DESTEKLİ) */
-    .vip-neon-nick {
-      --vip-neon-color: #ff2a85;
-      font-weight: 800;
-      color: #ffffff !important;
-      letter-spacing: 0.02em;
+      color: #93c5fd !important;
       text-shadow:
-        0 0 6px color-mix(in srgb, var(--vip-neon-color) 70%, #ffffff),
-        0 0 14px var(--vip-neon-color),
-        0 0 28px color-mix(in srgb, var(--vip-neon-color) 85%, #00f5d4);
-      animation: vipNeonPulse 2.4s ease-in-out infinite alternate;
+        0 0 6px rgba(96, 165, 250, 0.68),
+        0 0 12px rgba(45, 212, 191, 0.35);
     }
 
-    @keyframes vipNeonPulse {
+    .dj-neon-nick {
+      font-weight: 700;
+      color: #e9d5ff !important;
+      text-shadow:
+        0 0 6px rgba(192, 132, 252, 0.78),
+        0 0 14px rgba(236, 72, 153, 0.48);
+    }
+
+    .vip-neon-nick {
+      font-weight: 700;
+      color: var(--vip-neon-color) !important;
+      text-shadow:
+        0 0 6px color-mix(in srgb, var(--vip-neon-color) 78%, transparent),
+        0 0 14px color-mix(in srgb, var(--vip-neon-color) 48%, transparent);
+    }
+
+    .vip-flash-nick {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      color: #ffffff !important;
+      font-weight: 800;
+      background-color: color-mix(in srgb, var(--vip-neon-color, #ff2a85) 28%, #090d16);
+      background-image:
+        var(--vip-flash-url, none),
+        linear-gradient(
+          115deg,
+          transparent 20%,
+          color-mix(in srgb, var(--vip-neon-color, #ff2a85) 85%, #ffffff) 45%,
+          #ffffff 50%,
+          color-mix(in srgb, var(--vip-neon-color, #ff2a85) 85%, #ffffff) 55%,
+          transparent 80%
+        );
+      background-size: cover, 220% 100%;
+      background-position: center, -140% 0;
+      background-repeat: no-repeat, no-repeat;
+      border: 1px solid color-mix(in srgb, var(--vip-neon-color, #ff2a85) 75%, #ffffff 25%);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--vip-neon-color, #ff2a85) 55%, transparent);
+      animation: vipFlashSweep 2.4s linear infinite;
+      overflow: hidden;
+    }
+
+    .vip-flash-nick::after {
+      content: "⚡";
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+
+    @keyframes vipFlashSweep {
       0% {
-        text-shadow:
-          0 0 5px color-mix(in srgb, var(--vip-neon-color) 65%, #ffffff),
-          0 0 12px var(--vip-neon-color);
+        background-position: center, -150% 0;
       }
       100% {
-        text-shadow:
-          0 0 9px color-mix(in srgb, var(--vip-neon-color) 85%, #ffffff),
-          0 0 18px var(--vip-neon-color),
-          0 0 32px color-mix(in srgb, var(--vip-neon-color) 90%, #22d3ee);
+        background-position: center, 150% 0;
       }
+    }
+
+    .role-badge {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .role-badge.role-founder {
+      background: linear-gradient(135deg, rgba(255, 42, 95, 0.22), rgba(0, 187, 249, 0.22));
+      border-color: rgba(255, 214, 102, 0.65);
+      color: #fde68a;
+    }
+
+    .role-badge.role-moderator {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #67e8f9;
+    }
+
+    .role-badge.role-moderator-lite {
+      background: rgba(96, 165, 250, 0.16);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #93c5fd;
+    }
+
+    .role-badge.role-dj {
+      background: rgba(192, 132, 252, 0.18);
+      border-color: rgba(192, 132, 252, 0.58);
+      color: #e9d5ff;
+    }
+
+    .role-badge.role-vip {
+      background: rgba(255, 42, 133, 0.18);
+      border-color: rgba(255, 42, 133, 0.55);
+      color: #ff85b8;
+    }
+
+    .role-badge.role-member {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
     }
 
     .vip-color-bar {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
-      border-radius: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      font-size: 0.76rem;
-      flex-wrap: wrap;
-      max-width: 100%;
+      font-size: 0.74rem;
+      color: var(--text-muted);
     }
 
     /* CANLI MODERN GİRİŞ EKRANI */
     .auth-wrapper {
       position: relative;
       min-height: 100dvh;
-      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      overflow-x: clip;
+      padding: 24px;
       background:
-        radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 45%),
-        radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--accent-secondary) 24%, transparent), transparent 48%),
+        radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.16), transparent 45%),
         var(--bg-surface);
+      overflow: hidden;
     }
 
     .auth-orb {
       position: absolute;
-      border-radius: 50%;
+      border-radius: 999px;
       filter: blur(70px);
       pointer-events: none;
-      opacity: 0.45;
+      opacity: 0.55;
       animation: floatOrb 9s ease-in-out infinite alternate;
     }
 
     .auth-orb.one {
-      width: 280px;
-      height: 280px;
-      top: -70px;
+      width: 320px;
+      height: 320px;
+      top: -80px;
       left: -60px;
       background: var(--accent);
     }
 
     .auth-orb.two {
-      width: 260px;
-      height: 260px;
-      bottom: -60px;
+      width: 280px;
+      height: 280px;
+      bottom: -70px;
       right: -50px;
-      background: var(--accent-secondary);
+      background: #06b6d4;
       animation-delay: -4s;
     }
 
     @keyframes floatOrb {
       0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(20px, 16px) scale(1.06); }
+      100% { transform: translate(24px, 18px) scale(1.08); }
     }
 
     .auth-shell {
@@ -227,27 +242,19 @@
       z-index: 2;
       width: 100%;
       max-width: 920px;
-      min-width: 0;
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      background: color-mix(in srgb, var(--bg-panel) 84%, transparent);
-      backdrop-filter: blur(20px);
+      grid-template-columns: 1.1fr 0.9fr;
+      background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+      backdrop-filter: blur(18px);
       border: 1px solid var(--border-color);
       border-radius: 24px;
       overflow: hidden;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
     }
 
-    .auth-showcase,
-    .auth-card {
-      min-width: 0;
-    }
-
     .auth-showcase {
       padding: 36px 32px;
-      background:
-        linear-gradient(155deg, color-mix(in srgb, var(--accent) 24%, transparent), transparent 65%),
-        color-mix(in srgb, var(--bg-card) 65%, transparent);
+      background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%);
       border-right: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
@@ -259,91 +266,93 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      width: fit-content;
-      max-width: 100%;
       padding: 6px 12px;
       border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
       font-size: 0.78rem;
       font-weight: 600;
-      background: color-mix(in srgb, var(--accent) 20%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-      color: var(--text-main);
+      width: fit-content;
     }
 
     .pulse-dot {
       width: 8px;
       height: 8px;
-      flex-shrink: 0;
       border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 10px var(--success);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseAnim 1.8s infinite;
+    }
+
+    @keyframes pulseAnim {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
 
     .hero-title {
-      font-size: 2.05rem;
-      line-height: 1.15;
+      font-size: 2rem;
+      line-height: 1.18;
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-top: 14px;
-      overflow-wrap: anywhere;
     }
 
     .hero-title span {
-      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+      background: linear-gradient(90deg, var(--accent), #38bdf8, #34d399);
       -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
     }
 
     .hero-desc {
-      margin-top: 12px;
       color: var(--text-muted);
       font-size: 0.94rem;
       line-height: 1.6;
+      margin-top: 12px;
     }
 
     .feature-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 20px;
     }
 
     .feature-chip {
-      padding: 11px 12px;
-      border-radius: 14px;
-      background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+      background: color-mix(in srgb, var(--bg-card) 80%, transparent);
       border: 1px solid var(--border-color);
-      font-size: 0.82rem;
-      min-width: 0;
+      border-radius: 14px;
+      padding: 12px;
     }
 
     .feature-chip strong {
       display: block;
       font-size: 0.86rem;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .feature-chip span {
+      font-size: 0.76rem;
       color: var(--text-muted);
-      font-size: 0.75rem;
     }
 
     .auth-card {
-      padding: 36px 32px;
+      padding: 34px 30px;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
     .auth-title {
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .auth-subtitle {
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       margin-bottom: 20px;
     }
 
@@ -351,34 +360,32 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: var(--bg-card);
-      padding: 5px;
+      background: var(--bg-surface);
+      padding: 4px;
       border-radius: 12px;
+      margin-bottom: 18px;
       border: 1px solid var(--border-color);
-      margin-bottom: 20px;
     }
 
     .tab-btn {
+      padding: 9px;
       border: none;
+      border-radius: 9px;
       background: transparent;
       color: var(--text-muted);
-      padding: 10px;
-      border-radius: 9px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.9rem;
       transition: all 0.2s ease;
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      background: var(--accent);
       color: #fff;
-      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent);
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 45%, transparent);
     }
 
     .field {
-      margin-bottom: 14px;
-      min-width: 0;
+      margin-bottom: 13px;
     }
 
     .field label {
@@ -386,49 +393,56 @@
       font-size: 0.82rem;
       color: var(--text-muted);
       margin-bottom: 6px;
-      font-weight: 500;
     }
 
-    .field input, .field select {
+    .field input,
+    .field select {
       width: 100%;
-      min-width: 0;
       padding: 11px 13px;
       border-radius: 11px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-main);
+      font-size: 0.92rem;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .field input:focus, .field select:focus {
+    .field input:focus,
+    .field select:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
     }
 
     .btn-primary {
       width: 100%;
-      padding: 12px 15px;
+      padding: 12px;
       border: none;
       border-radius: 11px;
       background: linear-gradient(135deg, var(--accent), var(--accent-hover));
       color: #fff;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-      box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+      transition: transform 0.15s ease, filter 0.2s ease;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
       transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled,
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .auth-divider {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 14px 0 10px;
+      margin: 14px 0;
       color: var(--text-muted);
       font-size: 0.76rem;
     }
@@ -443,46 +457,33 @@
 
     .auth-error {
       margin-top: 12px;
-      color: #fda4af;
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.35);
       padding: 10px 12px;
-      border-radius: 11px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
       font-size: 0.84rem;
     }
 
-    /* ANA SOHBET DÜZENİ */
+    /* ANA UYGULAMA DÜZENİ */
     .app-shell {
-      display: grid;
-      grid-template-columns: 300px minmax(0, 1fr) 315px;
-      grid-template-rows: 64px minmax(0, 1fr);
-      width: 100%;
-      max-width: 100%;
       height: 100dvh;
-      overflow-x: clip;
-    }
-
-    .app-shell > *,
-    .chat-main,
-    .sidebar,
-    .rightbar,
-    .messages,
-    .topbar,
-    .chat-header {
-      min-width: 0;
-      max-width: 100%;
+      display: grid;
+      grid-template-rows: 58px 1fr;
+      grid-template-columns: 270px 1fr 300px;
     }
 
     .topbar {
       grid-column: 1 / -1;
-      background: color-mix(in srgb, var(--bg-panel) 90%, transparent);
-      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 18px;
-      gap: 10px;
+      gap: 12px;
+      z-index: 10;
     }
 
     .brand-group {
@@ -490,7 +491,6 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      min-width: 0;
     }
 
     .brand-logo {
@@ -498,73 +498,23 @@
       align-items: center;
       gap: 8px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       letter-spacing: -0.01em;
-      flex-shrink: 0;
     }
 
     .brand-dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      background: var(--accent);
       box-shadow: 0 0 12px var(--accent);
-    }
-
-    .role-badge {
-      font-size: 0.73rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--accent) 22%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-      color: var(--text-main);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .role-badge.role-founder {
-      background: linear-gradient(135deg, rgba(255, 42, 133, 0.28), rgba(0, 245, 212, 0.24));
-      border-color: rgba(250, 204, 21, 0.75);
-      color: #ffffff;
-    }
-
-    .role-badge.role-moderator {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(99, 102, 241, 0.28));
-      border-color: rgba(56, 189, 248, 0.75);
-      color: #e0f2fe;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
-    }
-
-    .role-badge.role-moderator-lite {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: rgba(52, 211, 153, 0.7);
-      color: #a7f3d0;
-    }
-
-    .role-badge.role-dj {
-      background: rgba(217, 70, 239, 0.24);
-      border-color: rgba(232, 121, 249, 0.75);
-      color: #fae8ff;
-    }
-
-    .role-badge.role-vip {
-      background: color-mix(in srgb, var(--accent) 24%, transparent);
-      border-color: color-mix(in srgb, var(--accent-secondary) 65%, transparent);
-      color: #ffffff;
-    }
-
-    .role-badge.role-member {
-      background: rgba(59, 130, 246, 0.18);
-      border-color: rgba(96, 165, 250, 0.5);
-      color: #dbeafe;
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex-wrap: wrap;
-      min-width: 0;
     }
 
     .btn-ghost {
@@ -774,12 +724,24 @@
       font-weight: 600;
     }
 
-    .room-creator-box, .music-box {
+    .room-creator-box, .music-box, .profile-box {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 14px;
+    }
+
+    .profile-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
     }
 
     .mixer-sliders {
@@ -947,7 +909,42 @@
       color: var(--text-main);
     }
 
-    /* MESAJ ALTI EMOJİ TEPKİLERİ */
+    .msg-quote-btn {
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .msg-quote-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+      background: var(--bg-card);
+    }
+
+    .msg-quoted-box {
+      border-left: 3px solid var(--accent);
+      background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+      border-radius: 7px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .msg-quoted-author {
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.73rem;
+      margin-bottom: 2px;
+    }
+
+    /* MESAJ ALTI EMOJİ TEPKİLERİ & TEPKİ VEREN KULLANICILAR */
     .msg-reactions {
       display: flex;
       align-items: center;
@@ -1000,6 +997,17 @@
       background: var(--bg-card);
     }
 
+    .reaction-reactors-note {
+      width: 100%;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--bg-card) 78%, transparent);
+      border: 1px solid var(--border-color);
+    }
+
     .sys-msg {
       text-align: center;
       font-size: 0.79rem;
@@ -1010,6 +1018,51 @@
       align-self: center;
       max-width: 100%;
       overflow-wrap: anywhere;
+    }
+
+    /* ALINTI ÇUBUĞU & YAZIYOR GÖSTERGESİ */
+    .reply-composer-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 18px;
+      border-top: 1px solid var(--border-color);
+      background: color-mix(in srgb, var(--bg-card) 85%, var(--bg-panel));
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .reply-composer-bar.active {
+      display: flex;
+    }
+
+    .reply-composer-cancel {
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      flex-shrink: 0;
+    }
+
+    .reply-composer-cancel:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .typing-indicator {
+      min-height: 22px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding: 3px 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+      flex-shrink: 0;
     }
 
     /* HIZLI EMOJİ SEÇİCİ ÇUBUĞU */
@@ -1141,13 +1194,6 @@
     .mini-btn:hover:not(:disabled) {
       border-color: var(--accent);
       background: var(--bg-elevated);
-    }
-
-    .mini-btn.vip-active {
-      border-color: var(--accent-secondary);
-      background: color-mix(in srgb, var(--accent) 28%, var(--bg-panel));
-      color: #ffffff;
-      font-weight: 600;
     }
 
     /* MOBİL ALT NAVİGASYON ÇUBUĞU */
@@ -1356,6 +1402,12 @@
         padding: 9px 12px;
       }
 
+      .reply-composer-bar,
+      .typing-indicator {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
       .emoji-picker-bar {
         padding: 6px 10px;
         gap: 3px;
@@ -1502,12 +1554,12 @@
               <span>Yayın &amp; oda moderasyon yetkisi</span>
             </div>
             <div class="feature-chip">
-              <strong>Oda Arka Planları</strong>
-              <span>Yönetim panelinden oda stili</span>
+              <strong>Animasyonlu Flash Nick</strong>
+              <span>Profilinden flash görsel URL ekle</span>
             </div>
             <div class="feature-chip">
-              <strong>Emoji Tepkileri &amp; Seçici</strong>
-              <span>Mesaj altı tepkiler ve hızlı seçici</span>
+              <strong>Alıntı, Yazıyor &amp; Tepkiler</strong>
+              <span>Yanıtla, yazıyor gör, tepki listele</span>
             </div>
           </div>
         </div>
@@ -1559,6 +1611,7 @@
       </div>
 
       <div class="top-actions">
+        <button id="openProfileBtn" class="btn-ghost" type="button">Kullanıcı Profilim</button>
         <button id="toggleMicBtn" class="btn-ghost" type="button">Mikrofon: Kapalı</button>
         <button id="toggleCamBtn" class="btn-ghost" type="button">Kamera: Kapalı</button>
         <button id="shuffleRoomBtn" class="btn-ghost" type="button">Rastgele Oda</button>
@@ -1673,6 +1726,18 @@
 
       <div id="messages" class="messages"></div>
 
+      <!-- ALINTI YANIT ÇUBUĞU -->
+      <div id="replyComposerBar" class="reply-composer-bar" aria-live="polite">
+        <div style="min-width: 0; overflow: hidden;">
+          <div id="replyTargetAuthor" class="msg-quoted-author"></div>
+          <div id="replyTargetText" class="user-sub" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+        </div>
+        <button type="button" id="cancelReplyBtn" class="reply-composer-cancel" title="Alıntıyı iptal et">✕</button>
+      </div>
+
+      <!-- CANLI YAZIYOR GÖSTERGESİ -->
+      <div id="typingIndicator" class="typing-indicator" aria-live="polite"></div>
+
       <!-- HIZLI EMOJİ SEÇİCİ ÇUBUĞU -->
       <div id="emojiPickerBar" class="emoji-picker-bar" role="toolbar" aria-label="Hızlı emoji seçici">
         <button class="emoji-btn" type="button" data-emoji="😂" title="Gülen yüz">😂</button>
@@ -1731,6 +1796,53 @@
         <span>Kişiler</span>
       </button>
     </nav>
+  </div>
+
+  <!-- KULLANICI PROFİLİM MODALI -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-head">
+        <h3>Kullanıcı Profilim</h3>
+        <button id="closeProfileBtn" class="mini-btn" type="button">Kapat</button>
+      </div>
+
+      <div class="profile-preview-row">
+        <span class="user-sub">Canlı Önizleme:</span>
+        <span id="profileNickPreview" class="msg-author">Kullanıcı</span>
+      </div>
+
+      <div id="flashNickEditorBox" class="profile-box">
+        <div class="section-title" style="margin-bottom: 8px;">
+          <span>Animasyonlu Flash Nick</span>
+          <span class="role-badge role-vip">Flash Aktif</span>
+        </div>
+
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; margin-bottom: 10px; cursor: pointer;">
+          <input id="flashNickEnabledInput" type="checkbox" />
+          <span>Animasyonlu flash nick özelliğini aktif et</span>
+        </label>
+
+        <div class="field" style="margin-bottom: 10px;">
+          <label for="flashNickUrlInput">Animasyonlu Flash Resim URL (GIF / WebP / PNG)</label>
+          <input
+            id="flashNickUrlInput"
+            type="url"
+            placeholder="https://ornek.com/flash-efekt.gif"
+          />
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button id="clearFlashNickBtn" class="btn-ghost" type="button">Flash Kaldır</button>
+          <button id="saveFlashNickBtn" class="btn-primary" style="width: auto; padding: 9px 16px;" type="button">
+            Profili Kaydet
+          </button>
+        </div>
+      </div>
+
+      <div id="flashNickLockedNote" class="user-sub hidden">
+        Animasyonlu flash nick özelliği <strong>Misafir Üye</strong> ve <strong>Kayıtlı Üye</strong> rolleri dışındaki tüm rollerde (Kurucu, Yönetici, Moderatör, DJ / Yayın ve VIP Üye) aktiftir.
+      </div>
+    </div>
   </div>
 
   <!-- TEMALAR MODALI -->
@@ -1898,10 +2010,12 @@
     const USER_KEY = "speakychat_user_info";
     const BLOCKS_KEY = "speakychat_blocked_ids";
     const VIP_COLOR_KEY = "speakychat_vip_neon_color";
+    const FLASH_NICK_KEY = "speakychat_flash_nick_config";
     const ROOM_BG_KEY = "speakychat_room_backgrounds";
     const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
     const MIC_LIMIT_SECONDS = 300;
     const QUICK_REACTIONS = ["❤️", "😂", "🔥", "👏", "👍"];
+    const FLASH_DISALLOWED_ROLES = new Set(["Misafir Üye", "Kayıtlı Üye"]);
     const ROLE_OPTIONS = [
       "Kurucu",
       "Yönetici",
@@ -1927,7 +2041,14 @@
     let roomMessages = {};
     let latestAdminData = null;
     let activeMobileTab = "chat";
+
     const messageReactions = new Map();
+    const activeReactionInspectors = new Map();
+
+    let activeReplyTo = null;
+    const roomTypers = new Map();
+    let typingStopTimer = null;
+    let isCurrentlyTyping = false;
 
     let roomBackgrounds = JSON.parse(localStorage.getItem(ROOM_BG_KEY) || "{}");
     let draftRoomBg = {
@@ -1941,6 +2062,20 @@
       ? localStorage.getItem(VIP_COLOR_KEY)
       : "#ff2a85";
     const vipColorMap = new Map();
+    const flashNickMap = new Map();
+
+    let myFlashNick = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(FLASH_NICK_KEY) || "null");
+        if (parsed && typeof parsed === "object") {
+          return {
+            enabled: Boolean(parsed.enabled),
+            imageUrl: String(parsed.imageUrl || "").trim()
+          };
+        }
+      } catch (_e) {}
+      return { enabled: false, imageUrl: "" };
+    })();
 
     let handRaised = false;
     let remainingMicSeconds = MIC_LIMIT_SECONDS;
@@ -1986,12 +2121,23 @@
     const currentRoleBadge = document.getElementById("currentRoleBadge");
     const vipColorControl = document.getElementById("vipColorControl");
     const vipNeonColorPicker = document.getElementById("vipNeonColorPicker");
+    const openProfileBtn = document.getElementById("openProfileBtn");
     const toggleMicBtn = document.getElementById("toggleMicBtn");
     const toggleCamBtn = document.getElementById("toggleCamBtn");
     const shuffleRoomBtn = document.getElementById("shuffleRoomBtn");
     const openThemeBtn = document.getElementById("openThemeBtn");
     const openAdminBtn = document.getElementById("openAdminBtn");
     const logoutBtn = document.getElementById("logoutBtn");
+
+    const profileModal = document.getElementById("profileModal");
+    const closeProfileBtn = document.getElementById("closeProfileBtn");
+    const profileNickPreview = document.getElementById("profileNickPreview");
+    const flashNickEditorBox = document.getElementById("flashNickEditorBox");
+    const flashNickLockedNote = document.getElementById("flashNickLockedNote");
+    const flashNickEnabledInput = document.getElementById("flashNickEnabledInput");
+    const flashNickUrlInput = document.getElementById("flashNickUrlInput");
+    const clearFlashNickBtn = document.getElementById("clearFlashNickBtn");
+    const saveFlashNickBtn = document.getElementById("saveFlashNickBtn");
 
     const leftTalkBtn = document.getElementById("leftTalkBtn");
     const raiseHandBtn = document.getElementById("raiseHandBtn");
@@ -2008,6 +2154,11 @@
     const connectionStatus = document.getElementById("connectionStatus");
     const mediaStrip = document.getElementById("mediaStrip");
     const messagesEl = document.getElementById("messages");
+    const replyComposerBar = document.getElementById("replyComposerBar");
+    const replyTargetAuthor = document.getElementById("replyTargetAuthor");
+    const replyTargetText = document.getElementById("replyTargetText");
+    const cancelReplyBtn = document.getElementById("cancelReplyBtn");
+    const typingIndicatorEl = document.getElementById("typingIndicator");
     const emojiPickerBar = document.getElementById("emojiPickerBar");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
@@ -2078,6 +2229,11 @@
       if (currentUser && currentUser.role) return normalizeRoleName(currentUser.role);
       const selfOnline = onlineUsers.find((u) => u.id === socket.id);
       return normalizeRoleName(selfOnline?.role || "Misafir Üye");
+    }
+
+    function canUseAnimatedFlashNick(roleOverride = null) {
+      const role = normalizeRoleName(roleOverride || getEffectiveRole());
+      return !FLASH_DISALLOWED_ROLES.has(role);
     }
 
     function canFullAdmin() {
@@ -2216,6 +2372,63 @@
       const nextPos = start + spacer.length + emoji.length;
       inputEl.focus();
       inputEl.setSelectionRange(nextPos, nextPos);
+      notifyTypingState();
+    }
+
+    function setReplyTarget(msgObj) {
+      if (!msgObj) {
+        activeReplyTo = null;
+        replyComposerBar.classList.remove("active");
+        return;
+      }
+      activeReplyTo = {
+        id: ensureMessageId(msgObj),
+        fromName: msgObj.fromName || "Kullanıcı",
+        text: String(msgObj.text || "").slice(0, 200)
+      };
+      replyTargetAuthor.textContent = `${activeReplyTo.fromName} kişisine yanıt veriliyor`;
+      replyTargetText.textContent = activeReplyTo.text;
+      replyComposerBar.classList.add("active");
+      messageInput.focus();
+    }
+
+    cancelReplyBtn.addEventListener("click", () => setReplyTarget(null));
+
+    function renderTypingIndicator(room = currentRoom) {
+      const typersMap = roomTypers.get(room) || new Map();
+      const names = Array.from(typersMap.values()).filter(Boolean);
+
+      if (names.length === 0) {
+        typingIndicatorEl.textContent = "";
+        return;
+      }
+      if (names.length === 1) {
+        typingIndicatorEl.textContent = `${names[0]} yazıyor...`;
+      } else if (names.length === 2) {
+        typingIndicatorEl.textContent = `${names[0]} ve ${names[1]} yazıyor...`;
+      } else {
+        typingIndicatorEl.textContent = `${names.slice(0, 2).join(", ")} ve ${names.length - 2} kişi daha yazıyor...`;
+      }
+    }
+
+    function stopTypingBroadcast() {
+      if (!isCurrentlyTyping) return;
+      isCurrentlyTyping = false;
+      clearTimeout(typingStopTimer);
+      socket.emit("typing-stop", { room: currentRoom });
+    }
+
+    function notifyTypingState() {
+      if (!currentUser || currentUser.muted || !currentRoom) return;
+      if (!isCurrentlyTyping) {
+        isCurrentlyTyping = true;
+        socket.emit("typing-start", { room: currentRoom });
+      }
+      clearTimeout(typingStopTimer);
+      typingStopTimer = setTimeout(() => {
+        isCurrentlyTyping = false;
+        socket.emit("typing-stop", { room: currentRoom });
+      }, 1500);
     }
 
     function ensureMessageId(msg) {
@@ -2241,16 +2454,17 @@
       }
       const emojiMap = messageReactions.get(messageId);
       if (!emojiMap.has(emoji)) {
-        emojiMap.set(emoji, new Set());
+        emojiMap.set(emoji, new Map());
       }
       const reactors = emojiMap.get(emoji);
       const actorKey = actorSocketId || actorName || "anon";
+      const cleanName = String(actorName || "Kullanıcı").trim() || "Kullanıcı";
 
       if (reactors.has(actorKey)) {
         reactors.delete(actorKey);
         if (reactors.size === 0) emojiMap.delete(emoji);
       } else {
-        reactors.add(actorKey);
+        reactors.set(actorKey, cleanName);
       }
 
       renderReactionRow(messageId);
@@ -2264,18 +2478,53 @@
       const emojiMap = messageReactions.get(messageId) || new Map();
       container.innerHTML = "";
 
+      const inspectedEmoji = activeReactionInspectors.get(messageId);
+      let inspectedNames = [];
+
       emojiMap.forEach((reactors, emoji) => {
         const count = reactors.size;
         if (count <= 0) return;
+
+        const namesList = Array.from(reactors.values());
+        if (inspectedEmoji === emoji) {
+          inspectedNames = namesList;
+        }
 
         const pill = document.createElement("button");
         pill.type = "button";
         pill.className = `reaction-pill${reactors.has(socket.id) ? " active" : ""}`;
         pill.innerHTML = `<span>${emoji}</span><span>${count}</span>`;
-        pill.title = "Tepki ver / kaldır";
-        pill.addEventListener("click", () => toggleMessageReaction(messageId, msgRoom, emoji));
+        pill.title = `${emoji} tepkisini verenler: ${namesList.join(", ")}`;
+
+        const showReactorNote = () => {
+          activeReactionInspectors.set(messageId, emoji);
+          renderReactionRow(messageId);
+        };
+
+        pill.addEventListener("mouseenter", showReactorNote);
+        pill.addEventListener("focus", showReactorNote);
+        pill.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (e.shiftKey) {
+            toggleMessageReaction(messageId, msgRoom, emoji);
+            return;
+          }
+          if (activeReactionInspectors.get(messageId) === emoji) {
+            toggleMessageReaction(messageId, msgRoom, emoji);
+          } else {
+            showReactorNote();
+          }
+        });
+
         container.appendChild(pill);
       });
+
+      if (inspectedEmoji && inspectedNames.length > 0) {
+        const noteEl = document.createElement("div");
+        noteEl.className = "reaction-reactors-note";
+        noteEl.textContent = `${inspectedEmoji} tepkisi verenler: ${inspectedNames.join(", ")}`;
+        container.appendChild(noteEl);
+      }
 
       QUICK_REACTIONS.forEach((emoji) => {
         if (emojiMap.has(emoji) && emojiMap.get(emoji).size > 0) return;
@@ -2303,6 +2552,33 @@
         return myVipNeonColor;
       }
       return "#ff2a85";
+    }
+
+    function resolveUserFlash(accountId, socketId, explicitFlash, role = null) {
+      if (!canUseAnimatedFlashNick(role)) {
+        return { enabled: false, imageUrl: "" };
+      }
+      if (explicitFlash && typeof explicitFlash === "object") {
+        const cleanUrl = sanitizeImageUrl(explicitFlash.imageUrl || "");
+        if (explicitFlash.enabled && cleanUrl) {
+          return { enabled: true, imageUrl: cleanUrl };
+        }
+      }
+      if (accountId && flashNickMap.has(accountId)) {
+        return flashNickMap.get(accountId);
+      }
+      if (socketId && flashNickMap.has(socketId)) {
+        return flashNickMap.get(socketId);
+      }
+      if (
+        currentUser &&
+        ((accountId && currentUser.accountId === accountId) || (socketId && socketId === socket.id)) &&
+        myFlashNick.enabled &&
+        sanitizeImageUrl(myFlashNick.imageUrl)
+      ) {
+        return { enabled: true, imageUrl: sanitizeImageUrl(myFlashNick.imageUrl) };
+      }
+      return { enabled: false, imageUrl: "" };
     }
 
     function applyRoleBadgeStyle(badgeEl, role) {
@@ -2334,9 +2610,24 @@
         "moderator-neon-nick",
         "moderator-lite-nick",
         "dj-neon-nick",
-        "vip-neon-nick"
+        "vip-neon-nick",
+        "vip-flash-nick"
       );
       el.style.removeProperty("--vip-neon-color");
+      el.style.removeProperty("--vip-flash-url");
+
+      const flashCfg = resolveUserFlash(options.accountId, options.socketId, options.flashNick, cleanRole);
+      const hasActiveFlash = Boolean(flashCfg.enabled && flashCfg.imageUrl);
+
+      if (hasActiveFlash) {
+        el.classList.add("vip-flash-nick");
+        applyVipColorToElement(
+          el,
+          resolveUserVipColor(options.accountId, options.socketId, options.vipColor)
+        );
+        el.style.setProperty("--vip-flash-url", `url("${flashCfg.imageUrl.replace(/"/g, "%22")}")`);
+        return;
+      }
 
       if (cleanRole === "Kurucu") {
         el.classList.add("founder-rainbow-nick");
@@ -2353,6 +2644,24 @@
           resolveUserVipColor(options.accountId, options.socketId, options.vipColor)
         );
       }
+    }
+
+    function refreshProfileModalUi() {
+      const role = getEffectiveRole();
+      const flashAllowed = canUseAnimatedFlashNick(role);
+      flashNickEditorBox.classList.toggle("hidden", !flashAllowed);
+      flashNickLockedNote.classList.toggle("hidden", flashAllowed);
+
+      const previewEnabled = flashAllowed ? Boolean(flashNickEnabledInput.checked) : false;
+      const previewUrl = flashAllowed ? sanitizeImageUrl(flashNickUrlInput.value) : "";
+
+      profileNickPreview.textContent = currentUser?.username || "Kullanıcı";
+      applyNickEffect(profileNickPreview, role, {
+        accountId: currentUser?.accountId,
+        socketId: socket.id,
+        vipColor: myVipNeonColor,
+        flashNick: { enabled: previewEnabled, imageUrl: previewUrl }
+      });
     }
 
     function setMyVipNeonColor(nextColor) {
@@ -2534,7 +2843,8 @@
       applyNickEffect(currentUserLabel, role, {
         accountId: currentUser.accountId,
         socketId: socket.id,
-        vipColor: myVipNeonColor
+        vipColor: myVipNeonColor,
+        flashNick: myFlashNick
       });
 
       vipColorControl.classList.toggle("hidden", !isVip);
@@ -2545,6 +2855,9 @@
       messageInput.disabled = Boolean(currentUser.muted);
       syncDjControlsState();
       updateTalkDockUi();
+      if (!profileModal.classList.contains("hidden")) {
+        refreshProfileModalUi();
+      }
       if (latestAdminData && !adminModal.classList.contains("hidden")) {
         renderAdminPanel(latestAdminData);
       }
@@ -2556,6 +2869,7 @@
         btn.classList.toggle("active", btn.dataset.room === currentRoom);
       });
       applyRoomBackground(currentRoom);
+      renderTypingIndicator(currentRoom);
     }
 
     function saveRoomEntry(roomName, entry) {
@@ -2594,6 +2908,7 @@
 
       const card = document.createElement("div");
       card.className = `msg-card${isSelf ? " self" : ""}`;
+      card.dataset.msgId = msgId;
 
       const meta = document.createElement("div");
       meta.className = "msg-meta";
@@ -2603,7 +2918,8 @@
       applyNickEffect(author, msgRole, {
         accountId: msg.accountId,
         socketId: msg.fromId,
-        vipColor: msg.vipColor
+        vipColor: msg.vipColor,
+        flashNick: msg.flashNick
       });
       author.textContent = msg.fromName;
 
@@ -2613,7 +2929,38 @@
       const time = document.createElement("span");
       time.textContent = msg.time || "";
 
-      meta.append(author, role, time);
+      const quoteBtn = document.createElement("button");
+      quoteBtn.type = "button";
+      quoteBtn.className = "msg-quote-btn";
+      quoteBtn.textContent = "Yanıtla";
+      quoteBtn.title = "Bu mesaja alıntı yaparak yanıt ver";
+      quoteBtn.addEventListener("click", () => setReplyTarget(msg));
+
+      meta.append(author, role, time, quoteBtn);
+
+      if (msg.replyTo && (msg.replyTo.fromName || msg.replyTo.text)) {
+        const quotedBox = document.createElement("div");
+        quotedBox.className = "msg-quoted-box";
+
+        const qAuthor = document.createElement("div");
+        qAuthor.className = "msg-quoted-author";
+        qAuthor.textContent = msg.replyTo.fromName || "Kullanıcı";
+
+        const qBody = document.createElement("div");
+        qBody.textContent = msg.replyTo.text || "";
+
+        quotedBox.append(qAuthor, qBody);
+        if (msg.replyTo.id) {
+          quotedBox.title = "Alıntılanan mesaja git";
+          quotedBox.addEventListener("click", () => {
+            const targetCard = messagesEl.querySelector(`[data-msg-id="${msg.replyTo.id}"]`);
+            if (targetCard) {
+              targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+        }
+        card.appendChild(quotedBox);
+      }
 
       const body = document.createElement("div");
       body.textContent = msg.text;
@@ -2643,6 +2990,8 @@
     }
 
     function switchRoom(nextRoom, password = "") {
+      stopTypingBroadcast();
+      setReplyTarget(null);
       const cleanRoom = String(nextRoom || "genel").trim().slice(0, 32) || "genel";
       currentRoom = cleanRoom;
       currentRoomPass = String(password || "");
@@ -2665,14 +3014,18 @@
         sessionToken,
         room: currentRoom,
         password: currentRoomPass,
-        vipColor: myVipNeonColor
+        vipColor: myVipNeonColor,
+        flashNick: canUseAnimatedFlashNick() ? myFlashNick : { enabled: false, imageUrl: "" }
       });
     }
 
     function showAuthScreen(errorText = "") {
+      stopTypingBroadcast();
+      setReplyTarget(null);
       releaseMicrophone("");
       chatView.classList.add("hidden");
       authView.classList.remove("hidden");
+      profileModal.classList.add("hidden");
       adminModal.classList.add("hidden");
       dmModal.classList.add("hidden");
       inviteModal.classList.add("hidden");
@@ -2943,6 +3296,12 @@
           if (u.accountId) vipColorMap.set(u.accountId, u.vipColor);
           if (u.id) vipColorMap.set(u.id, u.vipColor);
         }
+        if (u.flashNick && typeof u.flashNick === "object") {
+          const cleanUrl = sanitizeImageUrl(u.flashNick.imageUrl || "");
+          const entry = { enabled: Boolean(u.flashNick.enabled) && Boolean(cleanUrl), imageUrl: cleanUrl };
+          if (u.accountId) flashNickMap.set(u.accountId, entry);
+          if (u.id) flashNickMap.set(u.id, entry);
+        }
 
         const card = document.createElement("div");
         card.className = `user-item${u.handRaised ? " hand-raised-card" : ""}`;
@@ -2955,7 +3314,8 @@
         applyNickEffect(nameEl, uRole, {
           accountId: u.accountId,
           socketId: u.id,
-          vipColor: u.vipColor
+          vipColor: u.vipColor,
+          flashNick: u.flashNick
         });
         nameEl.textContent = u.username + (u.id === socket.id ? " (Sen)" : "");
         nameEl.style.fontWeight = "600";
@@ -3142,7 +3502,8 @@
         const strongEl = document.createElement("strong");
         applyNickEffect(strongEl, accRole, {
           accountId: acc.id,
-          vipColor
+          vipColor,
+          flashNick: acc.flashNick
         });
         strongEl.textContent = acc.username;
 
@@ -3203,6 +3564,64 @@
         adminAccountsList.appendChild(row);
       });
     }
+
+    /* KULLANICI PROFİLİM & ANİMASYONLU FLASH NİCK OLAYLARI */
+    openProfileBtn.addEventListener("click", () => {
+      flashNickEnabledInput.checked = Boolean(myFlashNick.enabled);
+      flashNickUrlInput.value = myFlashNick.imageUrl || "";
+      refreshProfileModalUi();
+      profileModal.classList.remove("hidden");
+    });
+
+    closeProfileBtn.addEventListener("click", () => profileModal.classList.add("hidden"));
+    flashNickEnabledInput.addEventListener("change", refreshProfileModalUi);
+    flashNickUrlInput.addEventListener("input", refreshProfileModalUi);
+
+    saveFlashNickBtn.addEventListener("click", () => {
+      if (!canUseAnimatedFlashNick()) {
+        appendSystemMessage("Bu rol animasyonlu flash nick kullanamaz.", currentRoom, true);
+        return;
+      }
+      const cleanUrl = sanitizeImageUrl(flashNickUrlInput.value);
+      const wantEnabled = Boolean(flashNickEnabledInput.checked) && Boolean(cleanUrl);
+
+      if (flashNickEnabledInput.checked && !cleanUrl) {
+        appendSystemMessage("Geçerli bir flash görsel URL'si (http/https veya data:image) girmelisin.", currentRoom, true);
+        return;
+      }
+
+      myFlashNick = { enabled: wantEnabled, imageUrl: cleanUrl };
+      localStorage.setItem(FLASH_NICK_KEY, JSON.stringify(myFlashNick));
+
+      if (currentUser?.accountId) flashNickMap.set(currentUser.accountId, myFlashNick);
+      if (socket.id) flashNickMap.set(socket.id, myFlashNick);
+
+      socket.emit("update-vip-flash", myFlashNick);
+      updateUserHeader();
+      renderOnlineUsers();
+      refreshProfileModalUi();
+      appendSystemMessage(
+        wantEnabled ? "Animasyonlu flash nick profiline kaydedildi." : "Animasyonlu flash nick kapatıldı.",
+        currentRoom,
+        true
+      );
+    });
+
+    clearFlashNickBtn.addEventListener("click", () => {
+      if (!canUseAnimatedFlashNick()) return;
+      myFlashNick = { enabled: false, imageUrl: "" };
+      flashNickEnabledInput.checked = false;
+      flashNickUrlInput.value = "";
+      localStorage.setItem(FLASH_NICK_KEY, JSON.stringify(myFlashNick));
+
+      if (currentUser?.accountId) flashNickMap.delete(currentUser.accountId);
+      if (socket.id) flashNickMap.delete(socket.id);
+
+      socket.emit("update-vip-flash", myFlashNick);
+      updateUserHeader();
+      renderOnlineUsers();
+      refreshProfileModalUi();
+    });
 
     /* ODA ARKA PLANI YÖNETİMİ OLAYLARI */
     document.querySelectorAll("[data-room-bg-preset]").forEach((btn) => {
@@ -3431,16 +3850,29 @@
       switchRoom(picked, "");
     });
 
+    messageInput.addEventListener("input", () => {
+      if (messageInput.value.trim()) {
+        notifyTypingState();
+      } else {
+        stopTypingBroadcast();
+      }
+    });
+
     messageForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const text = messageInput.value.trim();
       if (!text || !currentUser || currentUser.muted) return;
-      const isVip = getEffectiveRole() === "VIP Üye";
+      const roleNow = getEffectiveRole();
+      const isVip = roleNow === "VIP Üye";
+      stopTypingBroadcast();
       socket.emit("room-message", {
         room: currentRoom,
         text,
-        vipColor: isVip ? myVipNeonColor : undefined
+        vipColor: isVip ? myVipNeonColor : undefined,
+        flashNick: canUseAnimatedFlashNick(roleNow) ? myFlashNick : undefined,
+        replyTo: activeReplyTo
       });
+      setReplyTarget(null);
       messageInput.value = "";
     });
 
@@ -3618,12 +4050,14 @@
           sessionToken,
           room: currentRoom,
           password: currentRoomPass,
-          vipColor: myVipNeonColor
+          vipColor: myVipNeonColor,
+          flashNick: canUseAnimatedFlashNick() ? myFlashNick : { enabled: false, imageUrl: "" }
         });
       }
     });
 
     socket.on("disconnect", () => {
+      stopTypingBroadcast();
       releaseMicrophone("");
       connectionStatus.textContent = "Bağlantı Kesildi";
       connectionStatus.style.color = "var(--danger)";
@@ -3638,6 +4072,7 @@
     });
 
     socket.on("kicked", ({ reason }) => {
+      stopTypingBroadcast();
       releaseMicrophone("");
       appendSystemMessage(reason || "Yönetim tarafından odadan çıkarıldınız.", currentRoom, true);
       switchRoom("genel", "");
@@ -3647,8 +4082,11 @@
       if (currentUser) {
         currentUser.muted = Boolean(muted);
         localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
-        if (muted && (micEnabled || isDjBroadcasting)) {
-          releaseMicrophone("Susturulduğun için mikrofonun kapatıldı.");
+        if (muted) {
+          stopTypingBroadcast();
+          if (micEnabled || isDjBroadcasting) {
+            releaseMicrophone("Susturulduğun için mikrofonun kapatıldı.");
+          }
         }
         updateUserHeader();
       }
@@ -3676,6 +4114,9 @@
       if (getEffectiveRole() === "VIP Üye") {
         socket.emit("update-vip-color", { color: myVipNeonColor });
       }
+      if (canUseAnimatedFlashNick() && myFlashNick.enabled && sanitizeImageUrl(myFlashNick.imageUrl)) {
+        socket.emit("update-vip-flash", myFlashNick);
+      }
     });
 
     socket.on("users-update", (users) => {
@@ -3699,13 +4140,34 @@
       }
       const nextIds = new Set(onlineUsers.map((x) => x.id));
       prevIds.forEach((id) => {
-        if (!nextIds.has(id)) removeVideoTile(id);
+        if (!nextIds.has(id)) {
+          removeVideoTile(id);
+          roomTypers.forEach((tMap) => tMap.delete(id));
+        }
       });
+      renderTypingIndicator(currentRoom);
       renderOnlineUsers();
     });
 
     socket.on("room-message", (msg) => {
       appendChatMessage(msg, true);
+    });
+
+    socket.on("typing-update", ({ room, socketId, username, isTyping }) => {
+      if (!room || !socketId || socketId === socket.id) return;
+      if (blockedSocketIds.has(socketId)) return;
+      if (!roomTypers.has(room)) {
+        roomTypers.set(room, new Map());
+      }
+      const typersMap = roomTypers.get(room);
+      if (isTyping) {
+        typersMap.set(socketId, username || "Kullanıcı");
+      } else {
+        typersMap.delete(socketId);
+      }
+      if (room === currentRoom) {
+        renderTypingIndicator(room);
+      }
     });
 
     socket.on("message-reaction", ({ messageId, emoji, fromId, fromName }) => {
@@ -3818,6 +4280,14 @@
       }
     });
 
+    socket.on("vip-flash-update", ({ accountId, socketId, flash }) => {
+      const cleanUrl = sanitizeImageUrl(flash?.imageUrl || "");
+      const entry = { enabled: Boolean(flash?.enabled) && Boolean(cleanUrl), imageUrl: cleanUrl };
+      if (accountId) flashNickMap.set(accountId, entry);
+      if (socketId) flashNickMap.set(socketId, entry);
+      renderOnlineUsers();
+    });
+
     socket.on("role-updated", ({ role, accountId }) => {
       const cleanRole = normalizeRoleName(role);
       if (currentUser && (!accountId || currentUser.accountId === accountId)) {
@@ -3826,6 +4296,11 @@
         updateUserHeader();
         if (cleanRole === "VIP Üye") {
           socket.emit("update-vip-color", { color: myVipNeonColor });
+        }
+        if (canUseAnimatedFlashNick(cleanRole) && myFlashNick.enabled && sanitizeImageUrl(myFlashNick.imageUrl)) {
+          socket.emit("update-vip-flash", myFlashNick);
+        } else if (!canUseAnimatedFlashNick(cleanRole)) {
+          socket.emit("update-vip-flash", { enabled: false, imageUrl: "" });
         }
       }
     });
