@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SpeakyChat — Canlı Sohbet, Ses &amp; Ortak Deneyim</title>
   <style>
     :root {
@@ -27,17 +27,25 @@
       padding: 0;
     }
 
+    html {
+      max-width: 100%;
+      overflow-x: clip;
+      min-height: 100dvh;
+    }
+
     body {
       font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-surface);
       color: var(--text-main);
-      min-height: 100vh;
-      overflow-x: hidden;
+      max-width: 100%;
+      min-height: 100dvh;
+      overflow-x: clip;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     button, input, select {
       font-family: inherit;
+      max-width: 100%;
     }
 
     .hidden {
@@ -144,17 +152,19 @@
       border: 1px solid var(--border-color);
       font-size: 0.76rem;
       flex-wrap: wrap;
+      max-width: 100%;
     }
 
     /* CANLI MODERN GİRİŞ EKRANI */
     .auth-wrapper {
       position: relative;
-      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      overflow: hidden;
+      padding: 20px;
+      overflow-x: clip;
       background:
         radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 45%),
         radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--accent-secondary) 24%, transparent), transparent 48%),
@@ -171,17 +181,17 @@
     }
 
     .auth-orb.one {
-      width: 320px;
-      height: 320px;
-      top: -80px;
+      width: 280px;
+      height: 280px;
+      top: -70px;
       left: -60px;
       background: var(--accent);
     }
 
     .auth-orb.two {
-      width: 280px;
-      height: 280px;
-      bottom: -70px;
+      width: 260px;
+      height: 260px;
+      bottom: -60px;
       right: -50px;
       background: var(--accent-secondary);
       animation-delay: -4s;
@@ -189,7 +199,7 @@
 
     @keyframes floatOrb {
       0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(26px, 20px) scale(1.08); }
+      100% { transform: translate(20px, 16px) scale(1.06); }
     }
 
     .auth-shell {
@@ -197,6 +207,7 @@
       z-index: 2;
       width: 100%;
       max-width: 920px;
+      min-width: 0;
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
       background: color-mix(in srgb, var(--bg-panel) 84%, transparent);
@@ -205,6 +216,11 @@
       border-radius: 24px;
       overflow: hidden;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-showcase,
+    .auth-card {
+      min-width: 0;
     }
 
     .auth-showcase {
@@ -224,6 +240,7 @@
       align-items: center;
       gap: 8px;
       width: fit-content;
+      max-width: 100%;
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
@@ -236,6 +253,7 @@
     .pulse-dot {
       width: 8px;
       height: 8px;
+      flex-shrink: 0;
       border-radius: 50%;
       background: var(--success);
       box-shadow: 0 0 10px var(--success);
@@ -247,6 +265,7 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-top: 14px;
+      overflow-wrap: anywhere;
     }
 
     .hero-title span {
@@ -275,6 +294,7 @@
       background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
       border: 1px solid var(--border-color);
       font-size: 0.82rem;
+      min-width: 0;
     }
 
     .feature-chip strong {
@@ -338,6 +358,7 @@
 
     .field {
       margin-bottom: 14px;
+      min-width: 0;
     }
 
     .field label {
@@ -350,6 +371,7 @@
 
     .field input, .field select {
       width: 100%;
+      min-width: 0;
       padding: 11px 13px;
       border-radius: 11px;
       border: 1px solid var(--border-color);
@@ -412,9 +434,23 @@
     /* ANA SOHBET DÜZENİ */
     .app-shell {
       display: grid;
-      grid-template-columns: 300px 1fr 315px;
-      grid-template-rows: 64px 1fr;
-      height: 100vh;
+      grid-template-columns: 300px minmax(0, 1fr) 315px;
+      grid-template-rows: 64px minmax(0, 1fr);
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      overflow-x: clip;
+    }
+
+    .app-shell > *,
+    .chat-main,
+    .sidebar,
+    .rightbar,
+    .messages,
+    .topbar,
+    .chat-header {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .topbar {
@@ -434,6 +470,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -443,6 +480,7 @@
       font-weight: 800;
       font-size: 1.05rem;
       letter-spacing: -0.01em;
+      flex-shrink: 0;
     }
 
     .brand-dot {
@@ -461,6 +499,7 @@
       border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
       color: var(--text-main);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .role-badge.role-founder {
@@ -487,6 +526,7 @@
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .btn-ghost {
@@ -535,6 +575,7 @@
       flex: 1;
       padding: 14px;
       overflow-y: auto;
+      min-height: 0;
     }
 
     /* SOL ALT KONUŞMA & EL KALDIRMA DOCKU */
@@ -545,6 +586,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .talk-timer-row {
@@ -637,6 +679,7 @@
       border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent);
       color: #fde68a;
       font-weight: 600;
+      flex-shrink: 0;
     }
 
     .rightbar {
@@ -644,6 +687,7 @@
       border-left: 1px solid var(--border-color);
       padding: 14px;
       overflow-y: auto;
+      min-height: 0;
     }
 
     .section-title {
@@ -666,6 +710,7 @@
     }
 
     .room-btn {
+      width: 100%;
       text-align: left;
       padding: 10px 12px;
       border-radius: 11px;
@@ -760,6 +805,7 @@
       gap: 10px;
       background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .header-left-group {
@@ -767,6 +813,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .media-strip {
@@ -777,10 +824,14 @@
       gap: 10px;
       overflow-x: auto;
       align-items: center;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
     }
 
     .video-tile {
       min-width: 175px;
+      max-width: 210px;
+      flex-shrink: 0;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -799,10 +850,12 @@
     .messages {
       flex: 1;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-height: 0;
     }
 
     .msg-card {
@@ -812,6 +865,7 @@
       padding: 10px 14px;
       max-width: 76%;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      overflow-wrap: anywhere;
     }
 
     .msg-card.self {
@@ -824,6 +878,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
       font-size: 0.75rem;
       color: var(--text-muted);
       margin-bottom: 4px;
@@ -838,10 +893,12 @@
       text-align: center;
       font-size: 0.79rem;
       color: var(--text-muted);
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--bg-card) 55%, transparent);
       align-self: center;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .composer {
@@ -850,10 +907,13 @@
       background: var(--bg-panel);
       display: flex;
       gap: 10px;
+      flex-shrink: 0;
+      min-width: 0;
     }
 
     .composer input {
       flex: 1;
+      min-width: 0;
       padding: 12px 15px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
@@ -875,6 +935,7 @@
       color: #fff;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .user-item {
@@ -887,6 +948,7 @@
       border: 1px solid var(--border-color);
       margin-bottom: 8px;
       font-size: 0.86rem;
+      min-width: 0;
     }
 
     .user-item.hand-raised-card {
@@ -898,6 +960,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
+    }
+
+    .user-top > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .user-actions {
@@ -909,6 +977,7 @@
     .user-sub {
       font-size: 0.74rem;
       color: var(--text-muted);
+      overflow-wrap: anywhere;
     }
 
     .mini-btn {
@@ -934,6 +1003,11 @@
       font-weight: 600;
     }
 
+    /* MOBİL ALT NAVİGASYON ÇUBUĞU */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
     /* MODALLAR */
     .modal-backdrop {
       position: fixed;
@@ -943,19 +1017,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 14px;
       z-index: 60;
+      overflow-y: auto;
     }
 
     .modal-card {
       width: 100%;
       max-width: 660px;
-      max-height: 86vh;
+      max-height: 88dvh;
       overflow-y: auto;
       background: var(--bg-panel);
       border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
 
@@ -963,6 +1038,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
@@ -1046,40 +1122,195 @@
     }
 
     @media (max-width: 960px) {
+      .auth-wrapper {
+        padding: 12px;
+        align-items: flex-start;
+      }
+
       .auth-shell {
         grid-template-columns: 1fr;
-        max-width: 460px;
+        max-width: 100%;
+        border-radius: 18px;
       }
 
       .auth-showcase {
         border-right: none;
         border-bottom: 1px solid var(--border-color);
-        padding: 24px 22px;
+        padding: 20px 18px;
+        gap: 16px;
+      }
+
+      .auth-card {
+        padding: 20px 18px;
       }
 
       .hero-title {
-        font-size: 1.6rem;
+        font-size: 1.55rem;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
       }
 
       .app-shell {
-        grid-template-columns: 1fr;
-        grid-template-rows: 64px auto 1fr auto;
-        height: auto;
-        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100dvh;
+        min-height: 100dvh;
+        overflow-x: clip;
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
       }
 
-      .sidebar, .rightbar {
-        border: none;
-        border-bottom: 1px solid var(--border-color);
-        max-height: 380px;
+      .topbar {
+        height: auto;
+        min-height: 58px;
+        padding: 10px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .top-actions {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .top-actions .btn-ghost,
+      .top-actions .btn-danger {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        font-size: 0.78rem;
+        padding: 6px 10px;
+      }
+
+      .chat-header {
+        padding: 10px 12px;
       }
 
       .chat-main {
-        min-height: 55vh;
+        width: 100%;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .messages {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 12px;
+      }
+
+      .msg-card {
+        max-width: 92%;
+        padding: 9px 12px;
+      }
+
+      .composer {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .composer input {
+        min-width: 0;
+        padding: 10px 12px;
+      }
+
+      .composer button {
+        padding: 0 14px;
+        flex-shrink: 0;
+      }
+
+      .sidebar,
+      .rightbar {
+        width: 100%;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .sidebar-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+      }
+
+      .left-talk-dock {
+        flex-shrink: 0;
       }
 
       .color-grid {
         grid-template-columns: 1fr;
+      }
+
+      .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+        background: color-mix(in srgb, var(--bg-panel) 95%, transparent);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid var(--border-color);
+      }
+
+      .mobile-nav-btn {
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text-muted);
+        padding: 6px 4px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-nav-btn.active {
+        background: color-mix(in srgb, var(--accent) 24%, var(--bg-card));
+        border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+        color: var(--text-main);
+      }
+
+      .app-shell[data-mobile-tab="chat"] .sidebar,
+      .app-shell[data-mobile-tab="chat"] .rightbar {
+        display: none;
+      }
+
+      .app-shell[data-mobile-tab="rooms"] .chat-main,
+      .app-shell[data-mobile-tab="rooms"] .rightbar,
+      .app-shell[data-mobile-tab="rooms"] .music-box,
+      .app-shell[data-mobile-tab="rooms"] .left-talk-dock {
+        display: none;
+      }
+
+      .app-shell[data-mobile-tab="dj"] .chat-main,
+      .app-shell[data-mobile-tab="dj"] .rightbar,
+      .app-shell[data-mobile-tab="dj"] .room-list,
+      .app-shell[data-mobile-tab="dj"] .room-creator-box,
+      .app-shell[data-mobile-tab="dj"] .sidebar-scroll > .section-title {
+        display: none;
+      }
+
+      .app-shell[data-mobile-tab="users"] .chat-main,
+      .app-shell[data-mobile-tab="users"] .sidebar {
+        display: none;
       }
     }
   </style>
@@ -1158,7 +1389,7 @@
   </div>
 
   <!-- ANA SOHBET EKRANI -->
-  <div id="chatView" class="app-shell hidden">
+  <div id="chatView" class="app-shell hidden" data-mobile-tab="chat">
     <header class="topbar">
       <div class="brand-group">
         <div class="brand-logo">
@@ -1294,6 +1525,26 @@
       <div class="section-title">Çevrimiçi Kullanıcılar (<span id="onlineCount">0</span>)</div>
       <div id="onlineUsersList"></div>
     </aside>
+
+    <!-- MOBİL ALT NAVİGASYON ÇUBUĞU -->
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobil navigasyon">
+      <button class="mobile-nav-btn" data-mobile-tab="rooms" type="button">
+        <span>#</span>
+        <span>Odalar</span>
+      </button>
+      <button class="mobile-nav-btn active" data-mobile-tab="chat" type="button">
+        <span>💬</span>
+        <span>Sohbet</span>
+      </button>
+      <button class="mobile-nav-btn" data-mobile-tab="dj" type="button">
+        <span>🎙️</span>
+        <span>DJ/Ses</span>
+      </button>
+      <button class="mobile-nav-btn" data-mobile-tab="users" type="button">
+        <span>👥</span>
+        <span>Kişiler</span>
+      </button>
+    </nav>
   </div>
 
   <!-- TEMALAR MODALI -->
@@ -1357,7 +1608,7 @@
         <button id="closeAdminBtn" class="mini-btn" type="button">Kapat</button>
       </div>
 
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color); gap: 10px; flex-wrap: wrap;">
         <div>
           <strong>Oda Erişim Kilidi</strong>
           <div class="user-sub">Aktifken yalnızca Kurucu ve Yönetici odalara girebilir.</div>
@@ -1379,8 +1630,8 @@
       </div>
       <div id="dmLog" class="dm-log"></div>
       <form id="dmForm" style="display: flex; gap: 8px;">
-        <input id="dmInput" type="text" maxlength="1000" placeholder="Özel mesaj yaz..." style="flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main);" />
-        <button type="submit" class="btn-primary" style="width: auto; padding: 0 16px;">Gönder</button>
+        <input id="dmInput" type="text" maxlength="1000" placeholder="Özel mesaj yaz..." style="flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main);" />
+        <button type="submit" class="btn-primary" style="width: auto; padding: 0 16px; flex-shrink: 0;">Gönder</button>
       </form>
     </div>
   </div>
@@ -1407,7 +1658,7 @@
     const BLOCKS_KEY = "speakychat_blocked_ids";
     const VIP_COLOR_KEY = "speakychat_vip_neon_color";
     const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
-    const MIC_LIMIT_SECONDS = 300; // Her kullanıcı için 5 dakika (300 saniye)
+    const MIC_LIMIT_SECONDS = 300;
 
     const socket = io();
 
@@ -1423,13 +1674,13 @@
     let pendingInvite = null;
     let roomMessages = {};
     let latestAdminData = null;
+    let activeMobileTab = "chat";
 
     let myVipNeonColor = HEX_COLOR_RE.test(localStorage.getItem(VIP_COLOR_KEY) || "")
       ? localStorage.getItem(VIP_COLOR_KEY)
       : "#ff2a85";
     const vipColorMap = new Map();
 
-    // El Kaldırma & 5 Dakikalık Konuşma Süresi Durumu
     let handRaised = false;
     let remainingMicSeconds = MIC_LIMIT_SECONDS;
     let micCountdownInterval = null;
@@ -1442,7 +1693,6 @@
       roomLocked: false
     };
 
-    // WebRTC ve Mikrofon + Müzik Ses Mikseri Durumu
     let localStream = null;
     let rawMicStream = null;
     let audioCtx = null;
@@ -1460,7 +1710,6 @@
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
     };
 
-    // DOM Referansları
     const authView = document.getElementById("authView");
     const chatView = document.getElementById("chatView");
     const tabLogin = document.getElementById("tabLogin");
@@ -1502,6 +1751,7 @@
     const messageInput = document.getElementById("messageInput");
     const onlineCount = document.getElementById("onlineCount");
     const onlineUsersList = document.getElementById("onlineUsersList");
+    const mobileBottomNav = document.getElementById("mobileBottomNav");
 
     const localMusicFile = document.getElementById("localMusicFile");
     const musicUrlInput = document.getElementById("musicUrlInput");
@@ -1543,6 +1793,20 @@
     const declineInviteBtn = document.getElementById("declineInviteBtn");
 
     vipNeonColorPicker.value = myVipNeonColor;
+
+    function setMobileTab(tabName) {
+      const allowed = new Set(["rooms", "chat", "dj", "users"]);
+      activeMobileTab = allowed.has(tabName) ? tabName : "chat";
+      chatView.dataset.mobileTab = activeMobileTab;
+
+      mobileBottomNav.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mobileTab === activeMobileTab);
+      });
+
+      if (activeMobileTab === "chat") {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+    }
 
     function normalizeRoleName(roleVal) {
       const raw = String(roleVal || "").trim();
@@ -1897,11 +2161,15 @@
       updateRoomUi();
       renderRoomMessages(currentRoom);
       socket.emit("join-room", { room: currentRoom, password: currentRoomPass });
+      if (window.innerWidth <= 960) {
+        setMobileTab("chat");
+      }
     }
 
     function showChatScreen() {
       authView.classList.add("hidden");
       chatView.classList.remove("hidden");
+      setMobileTab("chat");
       updateUserHeader();
       updateRoomUi();
       renderRoomMessages(currentRoom);
@@ -2431,7 +2699,12 @@
       });
     }
 
-    // VIP NEON RENK SEÇİCİ OLAYLARI
+    mobileBottomNav.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mobile-tab]");
+      if (!btn) return;
+      setMobileTab(btn.dataset.mobileTab);
+    });
+
     vipColorControl.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-vip-color]");
       if (!btn) return;
@@ -2442,7 +2715,6 @@
       setMyVipNeonColor(e.target.value);
     });
 
-    // SOL ALT KONUŞMA BUTONU VE EL KALDIRMA OLAYLARI
     leftTalkBtn.addEventListener("click", async () => {
       if (micEnabled || isDjBroadcasting) {
         releaseMicrophone("Mikrofonu bıraktın.");
@@ -2928,6 +3200,7 @@
       .catch(() => {});
 
     updateTalkDockUi();
+    setMobileTab("chat");
 
     if (sessionToken && currentUser) {
       showChatScreen();
