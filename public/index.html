@@ -89,42 +89,39 @@
         0 0 14px color-mix(in srgb, var(--vip-neon-color) 48%, transparent);
     }
 
-    /* FLASH NİCK AKTİFKEN SADECE FLASH NİCK GÖRÜNÜR (ÇAKIŞMA YOK) */
+    /* FLASH NİCK AKTİFKEN KULLANICI ADI GİZLENİR, YALNIZCA FLASH NİCK GÖRÜNÜR */
     .vip-flash-nick {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 3px 11px;
+      min-width: 96px;
+      height: 26px;
+      padding: 2px 12px;
       border-radius: 999px;
-      color: #ffffff !important;
-      font-weight: 800;
-      font-size: 0.84rem;
-      line-height: 1.25;
-      letter-spacing: 0.01em;
-      text-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.94),
-        0 0 8px rgba(0, 0, 0, 0.8);
+      color: transparent !important;
+      font-size: 0;
+      line-height: 1;
+      text-shadow: none;
       background-color: #0b1020;
       background-image:
         linear-gradient(
           115deg,
           rgba(255, 255, 255, 0) 20%,
-          rgba(255, 255, 255, 0.34) 48%,
-          rgba(255, 255, 255, 0.65) 50%,
-          rgba(255, 255, 255, 0.34) 52%,
+          rgba(255, 255, 255, 0.36) 48%,
+          rgba(255, 255, 255, 0.72) 50%,
+          rgba(255, 255, 255, 0.36) 52%,
           rgba(255, 255, 255, 0) 80%
         ),
         var(--vip-flash-url, none);
       background-size: 220% 100%, cover;
       background-position: -150% 0, center;
       background-repeat: no-repeat, no-repeat;
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.48);
       animation: vipFlashSweep 2.6s linear infinite;
       overflow: hidden;
-      white-space: nowrap;
-      max-width: 100%;
+      vertical-align: middle;
     }
 
     @keyframes vipFlashSweep {
@@ -1822,7 +1819,7 @@
 
         <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; margin-bottom: 10px; cursor: pointer;">
           <input id="flashNickEnabledInput" type="checkbox" />
-          <span>Animasyonlu flash nick özelliğini aktif et</span>
+          <span>Animasyonlu flash nick özelliğini aktif et (kullanıcı adı gizlenir)</span>
         </label>
 
         <div class="field" style="margin-bottom: 10px;">
@@ -2605,10 +2602,12 @@
       else if (cleanRole === "Kayıtlı Üye") badgeEl.classList.add("role-member");
     }
 
-    /* FLASH NİCK AKTİFKEN YALNIZCA FLASH NİCK STİLİ UYGULANIR */
+    /* FLASH NİCK AKTİFKEN KULLANICI ADI GİZLENİR, YALNIZCA FLASH NİCK GÖRÜNÜR */
     function applyNickEffect(el, role, options = {}) {
       if (!el) return;
       const cleanRole = normalizeRoleName(role);
+      const rawText = typeof options.rawText === "string" ? options.rawText : el.textContent;
+
       el.classList.remove(
         "founder-rainbow-nick",
         "moderator-neon-nick",
@@ -2624,9 +2623,14 @@
       const hasActiveFlash = Boolean(flashCfg.enabled && flashCfg.imageUrl);
 
       if (hasActiveFlash) {
+        el.textContent = "";
         el.classList.add("vip-flash-nick");
         el.style.setProperty("--vip-flash-url", `url("${flashCfg.imageUrl.replace(/"/g, "%22")}")`);
         return;
+      }
+
+      if (typeof rawText === "string") {
+        el.textContent = rawText;
       }
 
       if (cleanRole === "Kurucu") {
@@ -2655,12 +2659,12 @@
       const previewEnabled = flashAllowed ? Boolean(flashNickEnabledInput.checked) : false;
       const previewUrl = flashAllowed ? sanitizeImageUrl(flashNickUrlInput.value) : "";
 
-      profileNickPreview.textContent = currentUser?.username || "Kullanıcı";
       applyNickEffect(profileNickPreview, role, {
         accountId: currentUser?.accountId,
         socketId: socket.id,
         vipColor: myVipNeonColor,
-        flashNick: { enabled: previewEnabled, imageUrl: previewUrl }
+        flashNick: { enabled: previewEnabled, imageUrl: previewUrl },
+        rawText: currentUser?.username || "Kullanıcı"
       });
     }
 
@@ -2839,12 +2843,12 @@
       const isVip = role === "VIP Üye";
       const guestTag = currentUser.isGuest ? " • Misafir" : "";
 
-      currentUserLabel.textContent = `@${currentUser.username}${guestTag}`;
       applyNickEffect(currentUserLabel, role, {
         accountId: currentUser.accountId,
         socketId: socket.id,
         vipColor: myVipNeonColor,
-        flashNick: myFlashNick
+        flashNick: myFlashNick,
+        rawText: `@${currentUser.username}${guestTag}`
       });
 
       vipColorControl.classList.toggle("hidden", !isVip);
@@ -2919,9 +2923,9 @@
         accountId: msg.accountId,
         socketId: msg.fromId,
         vipColor: msg.vipColor,
-        flashNick: msg.flashNick
+        flashNick: msg.flashNick,
+        rawText: msg.fromName
       });
-      author.textContent = msg.fromName;
 
       const role = document.createElement("span");
       role.textContent = `• ${msgRole || "Üye"}`;
@@ -3315,9 +3319,9 @@
           accountId: u.accountId,
           socketId: u.id,
           vipColor: u.vipColor,
-          flashNick: u.flashNick
+          flashNick: u.flashNick,
+          rawText: u.username + (u.id === socket.id ? " (Sen)" : "")
         });
-        nameEl.textContent = u.username + (u.id === socket.id ? " (Sen)" : "");
         nameEl.style.fontWeight = "600";
 
         const subEl = document.createElement("div");
@@ -3503,9 +3507,9 @@
         applyNickEffect(strongEl, accRole, {
           accountId: acc.id,
           vipColor,
-          flashNick: acc.flashNick
+          flashNick: acc.flashNick,
+          rawText: acc.username
         });
-        strongEl.textContent = acc.username;
 
         const badgeEl = document.createElement("span");
         badgeEl.className = "role-badge";
