@@ -44,6 +44,32 @@
       display: none !important;
     }
 
+    /* VIP ÜYE NEON NICK EFEKTİ */
+    .vip-neon-nick {
+      font-weight: 800;
+      color: #ffffff !important;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 0 6px color-mix(in srgb, var(--accent-secondary) 85%, #ffffff),
+        0 0 14px color-mix(in srgb, var(--accent) 85%, #ff2a85),
+        0 0 26px color-mix(in srgb, var(--accent) 60%, #00f5d4);
+      animation: vipNeonPulse 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes vipNeonPulse {
+      0% {
+        text-shadow:
+          0 0 5px color-mix(in srgb, var(--accent-secondary) 75%, #ffffff),
+          0 0 12px color-mix(in srgb, var(--accent) 70%, #ff2a85);
+      }
+      100% {
+        text-shadow:
+          0 0 8px color-mix(in srgb, var(--accent-secondary) 95%, #ffffff),
+          0 0 18px color-mix(in srgb, var(--accent) 90%, #ff2a85),
+          0 0 30px color-mix(in srgb, var(--accent-secondary) 65%, transparent);
+      }
+    }
+
     /* CANLI MODERN GİRİŞ EKRANI */
     .auth-wrapper {
       position: relative;
@@ -977,18 +1003,18 @@
               <span>Sıra iste ve listede görün</span>
             </div>
             <div class="feature-chip">
-              <strong>Mikrofon + Müzik Yayını</strong>
-              <span>Ses mikseri ile canlı DJ modu</span>
+              <strong>VIP Neon Nick</strong>
+              <span>VIP üyelere özel parlayan ad</span>
             </div>
             <div class="feature-chip">
-              <strong>Canlı Temalar &amp; Panel</strong>
-              <span>Renk özelleştirme ve moderasyon</span>
+              <strong>Mikrofon + Müzik Yayını</strong>
+              <span>Ses mikseri ile canlı DJ modu</span>
             </div>
           </div>
         </div>
 
         <div class="user-sub">
-          Kayıtlı hesapların şifreli olarak saklanır veya tek tıkla misafir olarak katılabilirsin.
+          Kayıtlı hesaplarınla giriş yapabilir veya tek tıkla misafir olarak sohbete katılabilirsin.
         </div>
       </section>
 
@@ -1544,6 +1570,7 @@
       if (!currentUser) return;
       const guestTag = currentUser.isGuest ? " • Misafir" : "";
       currentUserLabel.textContent = `@${currentUser.username}${guestTag}`;
+      currentUserLabel.classList.toggle("vip-neon-nick", currentUser.role === "VIP Üye");
       currentRoleBadge.textContent = currentUser.role;
       openAdminBtn.classList.toggle("hidden", !canManageSystem());
       muteStatusLabel.textContent = currentUser.muted ? "(Susturuldunuz)" : "";
@@ -1598,6 +1625,9 @@
 
       const author = document.createElement("span");
       author.className = "msg-author";
+      if (msg.role === "VIP Üye") {
+        author.classList.add("vip-neon-nick");
+      }
       author.textContent = msg.fromName;
 
       const role = document.createElement("span");
@@ -1911,8 +1941,7 @@
       const sortedUsers = [...onlineUsers].sort((a, b) => {
         const handDiff = Number(Boolean(b.handRaised)) - Number(Boolean(a.handRaised));
         if (handDiff !== 0) return handDiff;
-        const micDiff = Number(Boolean(b.micActive)) - Number(Boolean(a.micActive));
-        return micDiff;
+        return Number(Boolean(b.micActive)) - Number(Boolean(a.micActive));
       });
 
       sortedUsers.forEach((u) => {
@@ -1924,6 +1953,9 @@
 
         const nameWrap = document.createElement("div");
         const nameEl = document.createElement("div");
+        if (u.role === "VIP Üye") {
+          nameEl.classList.add("vip-neon-nick");
+        }
         nameEl.textContent = u.username + (u.id === socket.id ? " (Sen)" : "");
         nameEl.style.fontWeight = "600";
 
@@ -2026,9 +2058,10 @@
         const row = document.createElement("div");
         row.className = "admin-row";
 
+        const nickClass = acc.role === "VIP Üye" ? "vip-neon-nick" : "";
         const left = document.createElement("div");
         left.innerHTML = `
-          <strong>${acc.username}</strong>
+          <strong class="${nickClass}">${acc.username}</strong>
           <span class="role-badge" style="margin-left: 6px;">${acc.role}</span>
           <div class="user-sub">
             ${acc.muted ? "Susturulmuş • " : ""}${acc.banned ? "Engelli • " : ""}Kayıtlı Hesap
@@ -2058,6 +2091,17 @@
           actions.append(muteBtn, banBtn);
 
           if (currentUser.role === "Kurucu") {
+            const vipBtn = document.createElement("button");
+            vipBtn.className = "mini-btn";
+            vipBtn.type = "button";
+            vipBtn.textContent = acc.role === "VIP Üye" ? "VIP Al" : "VIP Üye Yap";
+            vipBtn.addEventListener("click", () => {
+              socket.emit("admin-set-role", {
+                accountId: acc.id,
+                role: acc.role === "VIP Üye" ? "Misafir Üye" : "VIP Üye"
+              });
+            });
+
             const roleBtn = document.createElement("button");
             roleBtn.className = "mini-btn";
             roleBtn.type = "button";
@@ -2068,7 +2112,8 @@
                 role: acc.role === "Yönetici" ? "Misafir Üye" : "Yönetici"
               });
             });
-            actions.appendChild(roleBtn);
+
+            actions.append(vipBtn, roleBtn);
           }
         }
 
