@@ -825,6 +825,13 @@
       background: var(--bg-elevated);
     }
 
+    .mini-btn.vip-active {
+      border-color: var(--accent-secondary);
+      background: color-mix(in srgb, var(--accent) 28%, var(--bg-panel));
+      color: #ffffff;
+      font-weight: 600;
+    }
+
     /* MODALLAR */
     .modal-backdrop {
       position: fixed;
@@ -1300,6 +1307,7 @@
     let activeDmTargetId = null;
     let pendingInvite = null;
     let roomMessages = {};
+    let latestAdminData = null;
 
     // El Kaldırma & 5 Dakikalık Konuşma Süresi Durumu
     let handRaised = false;
@@ -1412,8 +1420,19 @@
     const acceptInviteBtn = document.getElementById("acceptInviteBtn");
     const declineInviteBtn = document.getElementById("declineInviteBtn");
 
+    function getEffectiveRole() {
+      if (currentUser && currentUser.role) return String(currentUser.role);
+      const selfOnline = onlineUsers.find((u) => u.id === socket.id);
+      return selfOnline?.role || "Misafir Üye";
+    }
+
     function canManageSystem() {
-      return currentUser && (currentUser.role === "Kurucu" || currentUser.role === "Yönetici");
+      const role = getEffectiveRole();
+      return role === "Kurucu" || role === "Yönetici";
+    }
+
+    function isFounderUser() {
+      return getEffectiveRole() === "Kurucu";
     }
 
     function formatDuration(sec) {
@@ -1568,14 +1587,19 @@
 
     function updateUserHeader() {
       if (!currentUser) return;
+      const role = getEffectiveRole();
+      currentUser.role = role;
       const guestTag = currentUser.isGuest ? " • Misafir" : "";
       currentUserLabel.textContent = `@${currentUser.username}${guestTag}`;
-      currentUserLabel.classList.toggle("vip-neon-nick", currentUser.role === "VIP Üye");
-      currentRoleBadge.textContent = currentUser.role;
+      currentUserLabel.classList.toggle("vip-neon-nick", role === "VIP Üye");
+      currentRoleBadge.textContent = role;
       openAdminBtn.classList.toggle("hidden", !canManageSystem());
       muteStatusLabel.textContent = currentUser.muted ? "(Susturuldunuz)" : "";
       messageInput.disabled = Boolean(currentUser.muted);
       updateTalkDockUi();
+      if (latestAdminData && !adminModal.classList.contains("hidden")) {
+        renderAdminPanel(latestAdminData);
+      }
     }
 
     function updateRoomUi() {
@@ -2046,23 +2070,46 @@
       });
     }
 
-    function renderAdminPanel(data) {
-      if (!canManageSystem() || !data) return;
+    function applyOptimisticRoleChange(accountId, nextRole) {
+      if (!latestAdminData || !Array.isArray(latestAdminData.accounts)) return;
+      latestAdminData.accounts = latestAdminData.accounts.map((item) =>
+        item.id === accountId ? { ...item, role: nextRole } : item
+      );
+      onlineUsers = onlineUsers.map((u) =>
+        u.accountId === accountId ? { ...u, role: nextRole } : u
+      );
+      if (currentUser && currentUser.accountId === accountId) {
+        currentUser.role = nextRole;
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        updateUserHeader();
+      }
+      renderOnlineUsers();
+      renderAdminPanel(latestAdminData);
+    }
 
-      toggleRoomLockBtn.textContent = data.settings?.roomLocked
+    function renderAdminPanel(data) {
+      if (data) {
+        latestAdminData = data;
+      }
+      if (!canManageSystem() || !latestAdminData) return;
+
+      toggleRoomLockBtn.textContent = latestAdminData.settings?.roomLocked
         ? "Kilidi Kaldır (Şu an Kilitli)"
         : "Odaları Kilitle (Şu an Açık)";
 
       adminAccountsList.innerHTML = "";
-      (data.accounts || []).forEach((acc) => {
+      (latestAdminData.accounts || []).forEach((acc) => {
         const row = document.createElement("div");
         row.className = "admin-row";
 
-        const nickClass = acc.role === "VIP Üye" ? "vip-neon-nick" : "";
+        const accRole = String(acc.role || "Misafir Üye");
+        const isVip = accRole.toLowerCase() === "vip üye" || accRole.toLowerCase() === "vip";
+        const nickClass = isVip ? "vip-neon-nick" : "";
+
         const left = document.createElement("div");
         left.innerHTML = `
           <strong class="${nickClass}">${acc.username}</strong>
-          <span class="role-badge" style="margin-left: 6px;">${acc.role}</span>
+          <span class="role-badge" style="margin-left: 6px;">${accRole}</span>
           <div class="user-sub">
             ${acc.muted ? "Susturulmuş • " : ""}${acc.banned ? "Engelli • " : ""}Kayıtlı Hesap
           </div>
@@ -2071,7 +2118,7 @@
         const actions = document.createElement("div");
         actions.className = "admin-actions";
 
-        if (acc.role !== "Kurucu") {
+        if (accRole !== "Kurucu") {
           const muteBtn = document.createElement("button");
           muteBtn.className = "mini-btn";
           muteBtn.type = "button";
@@ -2090,26 +2137,30 @@
 
           actions.append(muteBtn, banBtn);
 
-          if (currentUser.role === "Kurucu") {
+          if (isFounderUser() || canManageSystem()) {
             const vipBtn = document.createElement("button");
-            vipBtn.className = "mini-btn";
+            vipBtn.className = `mini-btn${isVip ? " vip-active" : ""}`;
             vipBtn.type = "button";
-            vipBtn.textContent = acc.role === "VIP Üye" ? "VIP Al" : "VIP Üye Yap";
+            vipBtn.textContent = isVip ? "VIP Al" : "VIP Üye Yap";
             vipBtn.addEventListener("click", () => {
+              const targetRole = isVip ? "Misafir Üye" : "VIP Üye";
+              applyOptimisticRoleChange(acc.id, targetRole);
               socket.emit("admin-set-role", {
                 accountId: acc.id,
-                role: acc.role === "VIP Üye" ? "Misafir Üye" : "VIP Üye"
+                role: targetRole
               });
             });
 
             const roleBtn = document.createElement("button");
             roleBtn.className = "mini-btn";
             roleBtn.type = "button";
-            roleBtn.textContent = acc.role === "Yönetici" ? "Üye Yap" : "Yönetici Yap";
+            roleBtn.textContent = accRole === "Yönetici" ? "Üye Yap" : "Yönetici Yap";
             roleBtn.addEventListener("click", () => {
+              const targetRole = accRole === "Yönetici" ? "Misafir Üye" : "Yönetici";
+              applyOptimisticRoleChange(acc.id, targetRole);
               socket.emit("admin-set-role", {
                 accountId: acc.id,
-                role: acc.role === "Yönetici" ? "Misafir Üye" : "Yönetici"
+                role: targetRole
               });
             });
 
@@ -2411,6 +2462,9 @@
     openAdminBtn.addEventListener("click", () => {
       if (!canManageSystem()) return;
       adminModal.classList.remove("hidden");
+      if (latestAdminData) {
+        renderAdminPanel(latestAdminData);
+      }
     });
 
     closeAdminBtn.addEventListener("click", () => adminModal.classList.add("hidden"));
@@ -2464,6 +2518,12 @@
     socket.on("users-update", (users) => {
       const prevIds = new Set(onlineUsers.map((x) => x.id));
       onlineUsers = users || [];
+      const selfEntry = onlineUsers.find((x) => x.id === socket.id);
+      if (selfEntry && currentUser && selfEntry.role && selfEntry.role !== currentUser.role) {
+        currentUser.role = selfEntry.role;
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        updateUserHeader();
+      }
       const nextIds = new Set(onlineUsers.map((x) => x.id));
       prevIds.forEach((id) => {
         if (!nextIds.has(id)) removeVideoTile(id);
@@ -2551,8 +2611,8 @@
 
     socket.on("theme-update", (settings) => applyTheme(settings));
 
-    socket.on("role-updated", ({ role }) => {
-      if (currentUser) {
+    socket.on("role-updated", ({ role, accountId }) => {
+      if (currentUser && (!accountId || currentUser.accountId === accountId)) {
         currentUser.role = role;
         localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
         updateUserHeader();
