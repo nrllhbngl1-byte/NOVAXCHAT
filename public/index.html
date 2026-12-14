@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SpeakyChat — Canlı Sohbet, Ses &amp; Ortak Deneyim</title>
+  <title>NOVAXCHAT — Canlı Sohbet, Ses &amp; Ortak Deneyim</title>
   <style>
     :root {
       --bg-surface: #070b14;
@@ -46,6 +46,12 @@
     button, input, select {
       font-family: inherit;
       max-width: 100%;
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none !important;
     }
 
     .hidden {
@@ -113,6 +119,20 @@
           0 0 18px #818cf8,
           0 0 28px rgba(129, 140, 248, 0.85);
       }
+    }
+
+    /* MODERATÖR ZÜMRÜT NEON NICK EFEKTİ */
+    .moderator-lite-nick {
+      font-weight: 700;
+      color: #a7f3d0 !important;
+      text-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+    }
+
+    /* DJ / YAYIN NEON NICK EFEKTİ */
+    .dj-neon-nick {
+      font-weight: 800;
+      color: #fae8ff !important;
+      text-shadow: 0 0 8px #e879f9, 0 0 18px rgba(217, 70, 239, 0.7);
     }
 
     /* VIP ÜYE NEON NICK EFEKTİ (KİŞİSEL RENK DESTEKLİ) */
@@ -515,10 +535,28 @@
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
     }
 
+    .role-badge.role-moderator-lite {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.7);
+      color: #a7f3d0;
+    }
+
+    .role-badge.role-dj {
+      background: rgba(217, 70, 239, 0.24);
+      border-color: rgba(232, 121, 249, 0.75);
+      color: #fae8ff;
+    }
+
     .role-badge.role-vip {
       background: color-mix(in srgb, var(--accent) 24%, transparent);
       border-color: color-mix(in srgb, var(--accent-secondary) 65%, transparent);
       color: #ffffff;
+    }
+
+    .role-badge.role-member {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #dbeafe;
     }
 
     .top-actions {
@@ -541,7 +579,7 @@
       transition: all 0.18s ease;
     }
 
-    .btn-ghost:hover {
+    .btn-ghost:hover:not(:disabled) {
       border-color: var(--accent);
       background: var(--bg-elevated);
     }
@@ -637,7 +675,7 @@
       transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
-    .talk-main-btn:hover {
+    .talk-main-btn:hover:not(:disabled) {
       transform: translateY(-1px);
     }
 
@@ -788,12 +826,32 @@
     }
 
     .chat-main {
+      position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       background:
-        radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 10%, transparent), transparent 45%),
-        var(--bg-surface);
+        var(--room-bg-image, none),
+        var(--room-bg-gradient, radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 10%, transparent), transparent 45%)),
+        var(--room-bg-color, var(--bg-surface));
+      background-size: cover, auto, auto;
+      background-position: center, center, center;
+      background-repeat: no-repeat, no-repeat, no-repeat;
       min-height: 0;
+    }
+
+    .chat-main.has-room-image::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+      backdrop-filter: blur(2px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .chat-main.bg-grid-pattern {
+      background-size: 28px 28px, 28px 28px, auto;
     }
 
     .chat-header {
@@ -859,7 +917,7 @@
     }
 
     .msg-card {
-      background: var(--bg-panel);
+      background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
       border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 10px 14px;
@@ -948,7 +1006,7 @@
       color: var(--text-muted);
       padding: 4px 12px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+      background: color-mix(in srgb, var(--bg-card) 75%, transparent);
       align-self: center;
       max-width: 100%;
       overflow-wrap: anywhere;
@@ -1080,7 +1138,7 @@
       transition: all 0.15s ease;
     }
 
-    .mini-btn:hover {
+    .mini-btn:hover:not(:disabled) {
       border-color: var(--accent);
       background: var(--bg-elevated);
     }
@@ -1113,7 +1171,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 660px;
+      max-width: 680px;
       max-height: 88dvh;
       overflow-y: auto;
       background: var(--bg-panel);
@@ -1440,16 +1498,16 @@
               <span>Sol alttan konuşma sırası</span>
             </div>
             <div class="feature-chip">
-              <strong>El Kaldırma Sistemi</strong>
-              <span>Sıra iste ve listede görün</span>
+              <strong>DJ &amp; Moderatör Rolleri</strong>
+              <span>Yayın &amp; oda moderasyon yetkisi</span>
             </div>
             <div class="feature-chip">
-              <strong>Rol Neon Nickleri</strong>
-              <span>Kurucu, Yönetici &amp; VIP özel neon</span>
+              <strong>Oda Arka Planları</strong>
+              <span>Yönetim panelinden oda stili</span>
             </div>
             <div class="feature-chip">
-              <strong>Mikrofon + Müzik Yayını</strong>
-              <span>Ses mikseri ile canlı DJ modu</span>
+              <strong>Emoji Tepkileri &amp; Seçici</strong>
+              <span>Mesaj altı tepkiler ve hızlı seçici</span>
             </div>
           </div>
         </div>
@@ -1736,12 +1794,67 @@
         <button id="closeAdminBtn" class="mini-btn" type="button">Kapat</button>
       </div>
 
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color); gap: 10px; flex-wrap: wrap;">
+      <div id="fullAdminControls" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color); gap: 10px; flex-wrap: wrap;">
         <div>
           <strong>Oda Erişim Kilidi</strong>
           <div class="user-sub">Aktifken yalnızca Kurucu ve Yönetici odalara girebilir.</div>
         </div>
         <button id="toggleRoomLockBtn" class="btn-ghost" type="button">Kilidi Aç/Kapat</button>
+      </div>
+
+      <!-- ODA ARKA PLANI YÖNETİMİ -->
+      <div id="roomBgAdminBox" style="margin-bottom: 18px; padding: 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color);">
+        <div class="section-title" style="margin-bottom: 10px;">
+          <span>Oda Arka Planı Yönetimi</span>
+          <span class="user-sub">Kurucu / Yönetici</span>
+        </div>
+
+        <div class="field" style="margin-bottom: 8px;">
+          <label for="adminBgRoomSelect">Hedef Oda</label>
+          <select id="adminBgRoomSelect">
+            <option value="genel"># genel</option>
+            <option value="sohbet"># sohbet</option>
+            <option value="oyun"># oyun</option>
+            <option value="muzik"># muzik</option>
+          </select>
+        </div>
+
+        <div class="theme-presets" style="margin-bottom: 10px;">
+          <button class="preset-btn" type="button" data-room-bg-preset="aurora" data-bg-value="radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.24), transparent 48%), radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.24), transparent 50%), var(--bg-surface)">
+            <strong>Aurora Neon</strong><br />
+            <span class="user-sub">Camgöbeği &amp; mor ışıma</span>
+          </button>
+          <button class="preset-btn" type="button" data-room-bg-preset="sunset" data-bg-value="radial-gradient(circle at 15% 25%, rgba(244, 63, 94, 0.25), transparent 45%), radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.22), transparent 50%), var(--bg-surface)">
+            <strong>Gün Batımı</strong><br />
+            <span class="user-sub">Mercan &amp; kehribar</span>
+          </button>
+          <button class="preset-btn" type="button" data-room-bg-preset="cybergrid" data-bg-value="linear-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(99, 102, 241, 0.12) 1px, transparent 1px), var(--bg-surface)">
+            <strong>Izgara Doku</strong><br />
+            <span class="user-sub">İnce geometrik ızgara</span>
+          </button>
+          <button class="preset-btn" type="button" data-room-bg-preset="default" data-bg-value="">
+            <strong>Varsayılan</strong><br />
+            <span class="user-sub">Standart tema arka planı</span>
+          </button>
+        </div>
+
+        <div class="color-grid" style="grid-template-columns: 120px 1fr; margin-bottom: 10px;">
+          <div class="color-box">
+            <label for="adminBgColorInput">Arka Plan Rengi</label>
+            <input id="adminBgColorInput" type="color" value="#0b1324" />
+          </div>
+          <div class="field" style="margin-bottom: 0;">
+            <label for="adminBgImageInput">Görsel URL (JPG / PNG / WebP — opsiyonel)</label>
+            <input id="adminBgImageInput" type="url" placeholder="https://ornek.com/oda-arkaplan.jpg" />
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+          <button id="clearRoomBgBtn" class="btn-ghost" type="button">Oda Arka Planını Sıfırla</button>
+          <button id="saveRoomBgBtn" class="btn-primary" style="width: auto; padding: 9px 16px;" type="button">
+            Oda Arka Planını Kaydet
+          </button>
+        </div>
       </div>
 
       <div class="section-title">Kayıtlı Hesaplar &amp; Rol Yönetimi</div>
@@ -1785,9 +1898,19 @@
     const USER_KEY = "speakychat_user_info";
     const BLOCKS_KEY = "speakychat_blocked_ids";
     const VIP_COLOR_KEY = "speakychat_vip_neon_color";
+    const ROOM_BG_KEY = "speakychat_room_backgrounds";
     const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
     const MIC_LIMIT_SECONDS = 300;
     const QUICK_REACTIONS = ["❤️", "😂", "🔥", "👏", "👍"];
+    const ROLE_OPTIONS = [
+      "Kurucu",
+      "Yönetici",
+      "Moderatör",
+      "DJ / Yayın",
+      "VIP Üye",
+      "Kayıtlı Üye",
+      "Misafir Üye"
+    ];
 
     const socket = io();
 
@@ -1805,6 +1928,14 @@
     let latestAdminData = null;
     let activeMobileTab = "chat";
     const messageReactions = new Map();
+
+    let roomBackgrounds = JSON.parse(localStorage.getItem(ROOM_BG_KEY) || "{}");
+    let draftRoomBg = {
+      preset: "default",
+      color: "#0b1324",
+      gradient: "",
+      imageUrl: ""
+    };
 
     let myVipNeonColor = HEX_COLOR_RE.test(localStorage.getItem(VIP_COLOR_KEY) || "")
       ? localStorage.getItem(VIP_COLOR_KEY)
@@ -1907,8 +2038,15 @@
 
     const adminModal = document.getElementById("adminModal");
     const closeAdminBtn = document.getElementById("closeAdminBtn");
+    const fullAdminControls = document.getElementById("fullAdminControls");
     const toggleRoomLockBtn = document.getElementById("toggleRoomLockBtn");
     const adminAccountsList = document.getElementById("adminAccountsList");
+
+    const adminBgRoomSelect = document.getElementById("adminBgRoomSelect");
+    const adminBgColorInput = document.getElementById("adminBgColorInput");
+    const adminBgImageInput = document.getElementById("adminBgImageInput");
+    const clearRoomBgBtn = document.getElementById("clearRoomBgBtn");
+    const saveRoomBgBtn = document.getElementById("saveRoomBgBtn");
 
     const dmModal = document.getElementById("dmModal");
     const closeDmBtn = document.getElementById("closeDmBtn");
@@ -1924,6 +2062,133 @@
     const declineInviteBtn = document.getElementById("declineInviteBtn");
 
     vipNeonColorPicker.value = myVipNeonColor;
+
+    function normalizeRoleName(roleVal) {
+      const raw = String(roleVal || "").trim().toLowerCase();
+      if (raw === "kurucu") return "Kurucu";
+      if (raw === "yönetici" || raw === "yonetici") return "Yönetici";
+      if (raw === "moderatör" || raw === "moderator") return "Moderatör";
+      if (raw === "dj / yayın" || raw === "dj" || raw === "yayıncı" || raw === "yayinci") return "DJ / Yayın";
+      if (raw === "vip üye" || raw === "vip uye" || raw === "vip") return "VIP Üye";
+      if (raw === "kayıtlı üye" || raw === "kayitli uye" || raw === "üye" || raw === "uye") return "Kayıtlı Üye";
+      return "Misafir Üye";
+    }
+
+    function getEffectiveRole() {
+      if (currentUser && currentUser.role) return normalizeRoleName(currentUser.role);
+      const selfOnline = onlineUsers.find((u) => u.id === socket.id);
+      return normalizeRoleName(selfOnline?.role || "Misafir Üye");
+    }
+
+    function canFullAdmin() {
+      const role = getEffectiveRole();
+      return role === "Kurucu" || role === "Yönetici";
+    }
+
+    function canModerateRoom() {
+      const role = getEffectiveRole();
+      return role === "Kurucu" || role === "Yönetici" || role === "Moderatör";
+    }
+
+    function canBroadcastMusicDj() {
+      const role = getEffectiveRole();
+      return role === "Kurucu" || role === "Yönetici" || role === "Moderatör" || role === "DJ / Yayın";
+    }
+
+    function sanitizeImageUrl(urlVal) {
+      const trimmed = String(urlVal || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) {
+        return trimmed;
+      }
+      return "";
+    }
+
+    function persistRoomBackgrounds() {
+      localStorage.setItem(ROOM_BG_KEY, JSON.stringify(roomBackgrounds));
+    }
+
+    function syncRoomSelectOptions() {
+      const existing = new Set(Array.from(adminBgRoomSelect.options).map((o) => o.value));
+      const knownRooms = new Set(["genel", "sohbet", "oyun", "muzik", currentRoom, ...Object.keys(roomBackgrounds)]);
+      knownRooms.forEach((rName) => {
+        if (rName && !existing.has(rName)) {
+          const opt = document.createElement("option");
+          opt.value = rName;
+          opt.textContent = `# ${rName}`;
+          adminBgRoomSelect.appendChild(opt);
+        }
+      });
+    }
+
+    function applyRoomBackground(roomName = currentRoom) {
+      const chatMainEl = document.querySelector(".chat-main");
+      if (!chatMainEl) return;
+
+      const cfg = roomBackgrounds[roomName] || {};
+      const cleanImg = sanitizeImageUrl(cfg.imageUrl);
+      const cleanColor = HEX_COLOR_RE.test(cfg.color || "") ? cfg.color : "";
+      const cleanGrad = String(cfg.gradient || "").trim();
+      const isGrid = cfg.preset === "cybergrid";
+
+      if (cleanColor) {
+        chatMainEl.style.setProperty("--room-bg-color", cleanColor);
+      } else {
+        chatMainEl.style.removeProperty("--room-bg-color");
+      }
+
+      if (cleanGrad) {
+        chatMainEl.style.setProperty("--room-bg-gradient", cleanGrad);
+      } else {
+        chatMainEl.style.removeProperty("--room-bg-gradient");
+      }
+
+      if (cleanImg) {
+        chatMainEl.style.setProperty("--room-bg-image", `url("${cleanImg.replace(/"/g, "%22")}")`);
+        chatMainEl.classList.add("has-room-image");
+      } else {
+        chatMainEl.style.removeProperty("--room-bg-image");
+        chatMainEl.classList.remove("has-room-image");
+      }
+
+      chatMainEl.classList.toggle("bg-grid-pattern", isGrid);
+    }
+
+    function loadRoomBgEditorForRoom(roomName) {
+      syncRoomSelectOptions();
+      const target = roomName || currentRoom || "genel";
+      adminBgRoomSelect.value = target;
+      const cfg = roomBackgrounds[target] || {};
+      draftRoomBg = {
+        preset: cfg.preset || "default",
+        color: HEX_COLOR_RE.test(cfg.color || "") ? cfg.color : "#0b1324",
+        gradient: cfg.gradient || "",
+        imageUrl: cfg.imageUrl || ""
+      };
+      adminBgColorInput.value = draftRoomBg.color;
+      adminBgImageInput.value = draftRoomBg.imageUrl;
+
+      document.querySelectorAll("[data-room-bg-preset]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.roomBgPreset === draftRoomBg.preset);
+      });
+    }
+
+    function syncDjControlsState() {
+      const allowedDj = canBroadcastMusicDj();
+      micMusicBroadcastBtn.disabled = !allowedDj;
+      musicSyncPlayBtn.disabled = !allowedDj;
+      musicSyncPauseBtn.disabled = !allowedDj;
+
+      if (!allowedDj) {
+        micMusicBroadcastBtn.title = "Müzik ve DJ yayını için DJ / Yayın, Moderatör veya Yönetici rolü gerekir.";
+        djBadge.textContent = "DJ Yetkisi Gerekli";
+        djBadge.style.color = "var(--text-muted)";
+      } else if (!isDjBroadcasting) {
+        micMusicBroadcastBtn.title = "";
+        djBadge.textContent = "DJ Hazır";
+        djBadge.style.color = "";
+      }
+    }
 
     function setMobileTab(tabName) {
       const allowed = new Set(["rooms", "chat", "dj", "users"]);
@@ -2024,25 +2289,6 @@
       });
     }
 
-    function normalizeRoleName(roleVal) {
-      const raw = String(roleVal || "").trim();
-      if (raw.toLowerCase() === "vip üye" || raw.toLowerCase() === "vip") return "VIP Üye";
-      if (raw.toLowerCase() === "kurucu") return "Kurucu";
-      if (raw.toLowerCase() === "yönetici" || raw.toLowerCase() === "yonetici") return "Yönetici";
-      return raw || "Misafir Üye";
-    }
-
-    function getEffectiveRole() {
-      if (currentUser && currentUser.role) return normalizeRoleName(currentUser.role);
-      const selfOnline = onlineUsers.find((u) => u.id === socket.id);
-      return normalizeRoleName(selfOnline?.role || "Misafir Üye");
-    }
-
-    function canManageSystem() {
-      const role = getEffectiveRole();
-      return role === "Kurucu" || role === "Yönetici";
-    }
-
     function applyVipColorToElement(el, color) {
       if (!el) return;
       const safe = HEX_COLOR_RE.test(color || "") ? color : "#ff2a85";
@@ -2062,35 +2308,45 @@
     function applyRoleBadgeStyle(badgeEl, role) {
       if (!badgeEl) return;
       const cleanRole = normalizeRoleName(role);
-      badgeEl.classList.remove("role-founder", "role-moderator", "role-vip");
+      badgeEl.classList.remove(
+        "role-founder",
+        "role-moderator",
+        "role-moderator-lite",
+        "role-dj",
+        "role-vip",
+        "role-member"
+      );
       badgeEl.textContent = cleanRole;
 
-      if (cleanRole === "Kurucu") {
-        badgeEl.classList.add("role-founder");
-      } else if (cleanRole === "Yönetici") {
-        badgeEl.classList.add("role-moderator");
-      } else if (cleanRole === "VIP Üye") {
-        badgeEl.classList.add("role-vip");
-      }
+      if (cleanRole === "Kurucu") badgeEl.classList.add("role-founder");
+      else if (cleanRole === "Yönetici") badgeEl.classList.add("role-moderator");
+      else if (cleanRole === "Moderatör") badgeEl.classList.add("role-moderator-lite");
+      else if (cleanRole === "DJ / Yayın") badgeEl.classList.add("role-dj");
+      else if (cleanRole === "VIP Üye") badgeEl.classList.add("role-vip");
+      else if (cleanRole === "Kayıtlı Üye") badgeEl.classList.add("role-member");
     }
 
     function applyNickEffect(el, role, options = {}) {
       if (!el) return;
       const cleanRole = normalizeRoleName(role);
-      el.classList.remove("founder-rainbow-nick", "moderator-neon-nick", "vip-neon-nick");
+      el.classList.remove(
+        "founder-rainbow-nick",
+        "moderator-neon-nick",
+        "moderator-lite-nick",
+        "dj-neon-nick",
+        "vip-neon-nick"
+      );
       el.style.removeProperty("--vip-neon-color");
 
       if (cleanRole === "Kurucu") {
         el.classList.add("founder-rainbow-nick");
-        return;
-      }
-
-      if (cleanRole === "Yönetici") {
+      } else if (cleanRole === "Yönetici") {
         el.classList.add("moderator-neon-nick");
-        return;
-      }
-
-      if (cleanRole === "VIP Üye") {
+      } else if (cleanRole === "Moderatör") {
+        el.classList.add("moderator-lite-nick");
+      } else if (cleanRole === "DJ / Yayın") {
+        el.classList.add("dj-neon-nick");
+      } else if (cleanRole === "VIP Üye") {
         el.classList.add("vip-neon-nick");
         applyVipColorToElement(
           el,
@@ -2123,7 +2379,7 @@
       talkTimerBadge.classList.remove("speaking", "warning");
 
       if (micEnabled || isDjBroadcasting) {
-        talkDockStatus.textContent = "Mikrofon Aktif (Max 5 dk)";
+        talkDockStatus.textContent = isDjBroadcasting ? "DJ Yayını Aktif" : "Mikrofon Aktif (Max 5 dk)";
         talkTimerBadge.classList.add(remainingMicSeconds <= 30 ? "warning" : "speaking");
         leftTalkBtn.classList.add("active");
         leftTalkBtn.innerHTML = `<span>🎙️ Konuşmayı Bırak (${formatDuration(remainingMicSeconds)})</span>`;
@@ -2161,8 +2417,7 @@
         isDjBroadcasting = false;
         micMusicBroadcastBtn.textContent = "Mikrofonla Müzik Yayınını Başlat";
         micMusicBroadcastBtn.style.background = "";
-        djBadge.textContent = "Hazır";
-        djBadge.style.color = "";
+        syncDjControlsState();
       }
 
       if (localStream) {
@@ -2244,18 +2499,25 @@
       if (currentSettings.surfaceColor) root.style.setProperty("--bg-surface", currentSettings.surfaceColor);
       if (currentSettings.panelColor) root.style.setProperty("--bg-panel", currentSettings.panelColor);
 
+      if (settings.roomBackgrounds && typeof settings.roomBackgrounds === "object") {
+        roomBackgrounds = { ...roomBackgrounds, ...settings.roomBackgrounds };
+        persistRoomBackgrounds();
+        applyRoomBackground(currentRoom);
+      }
+
       accentColorInput.value = currentSettings.accentColor || "#6366f1";
       surfaceColorInput.value = currentSettings.surfaceColor || "#070b14";
       panelColorInput.value = currentSettings.panelColor || "#0e1525";
 
       document.querySelectorAll(".preset-btn").forEach((btn) => {
+        if (!btn.dataset.preset) return;
         btn.classList.toggle("active", btn.dataset.preset === currentSettings.preset);
       });
 
       roomLockBadge.textContent = currentSettings.roomLocked ? "(Odalar Kilitli)" : "";
 
       if (themePermissionNote) {
-        themePermissionNote.textContent = canManageSystem()
+        themePermissionNote.textContent = canFullAdmin()
           ? "Kurucu/Yönetici yetkinle temayı tüm bağlı kullanıcılar için kaydedebilirsin."
           : "Tema değişikliklerini tüm odaya kalıcı yaymak için Kurucu veya Yönetici yetkisi gerekir.";
       }
@@ -2277,9 +2539,11 @@
 
       vipColorControl.classList.toggle("hidden", !isVip);
       applyRoleBadgeStyle(currentRoleBadge, role);
-      openAdminBtn.classList.toggle("hidden", !canManageSystem());
+      openAdminBtn.classList.toggle("hidden", !canFullAdmin());
+      fullAdminControls.classList.toggle("hidden", !canFullAdmin());
       muteStatusLabel.textContent = currentUser.muted ? "(Susturuldunuz)" : "";
       messageInput.disabled = Boolean(currentUser.muted);
+      syncDjControlsState();
       updateTalkDockUi();
       if (latestAdminData && !adminModal.classList.contains("hidden")) {
         renderAdminPanel(latestAdminData);
@@ -2291,6 +2555,7 @@
       document.querySelectorAll(".room-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.room === currentRoom);
       });
+      applyRoomBackground(currentRoom);
     }
 
     function saveRoomEntry(roomName, entry) {
@@ -2470,6 +2735,11 @@
     }
 
     async function toggleMicMusicBroadcast() {
+      if (!canBroadcastMusicDj()) {
+        appendSystemMessage("Müzik ve DJ yayını başlatmak için DJ / Yayın, Moderatör veya Yönetici rolü gereklidir.", currentRoom, true);
+        return;
+      }
+
       if (isDjBroadcasting) {
         releaseMicrophone("Mikrofon + müzik yayını sonlandırıldı.");
         return;
@@ -2759,15 +3029,35 @@
 
           actions.append(dmBtn, inviteBtn, callBtn, blockBtn);
 
-          if (canManageSystem() && uRole !== "Kurucu") {
-            const kickBtn = document.createElement("button");
-            kickBtn.className = "mini-btn";
-            kickBtn.type = "button";
-            kickBtn.textContent = "At";
-            kickBtn.addEventListener("click", () => {
-              socket.emit("kick-user", { targetSocketId: u.id });
+          const targetIsSenior = uRole === "Kurucu" || uRole === "Yönetici";
+          const modCannotTargetPeer = getEffectiveRole() === "Moderatör" && uRole === "Moderatör";
+
+          if (canModerateRoom() && !targetIsSenior && !modCannotTargetPeer) {
+            const roomMuteBtn = document.createElement("button");
+            roomMuteBtn.className = "mini-btn";
+            roomMuteBtn.type = "button";
+            roomMuteBtn.textContent = u.muted ? "Sesi Aç" : "Sustur";
+            roomMuteBtn.addEventListener("click", () => {
+              socket.emit("mod-room-action", {
+                action: "toggle-room-mute",
+                targetSocketId: u.id,
+                room: currentRoom
+              });
             });
-            actions.appendChild(kickBtn);
+
+            const roomKickBtn = document.createElement("button");
+            roomKickBtn.className = "mini-btn";
+            roomKickBtn.type = "button";
+            roomKickBtn.textContent = "Odadan At";
+            roomKickBtn.addEventListener("click", () => {
+              socket.emit("mod-room-action", {
+                action: "kick-from-room",
+                targetSocketId: u.id,
+                room: currentRoom
+              });
+            });
+
+            actions.append(roomMuteBtn, roomKickBtn);
           }
 
           card.appendChild(actions);
@@ -2816,7 +3106,7 @@
       if (data) {
         latestAdminData = data;
       }
-      if (!canManageSystem()) return;
+      if (!canFullAdmin()) return;
 
       const list = Array.isArray(latestAdminData?.accounts) && latestAdminData.accounts.length > 0
         ? latestAdminData.accounts
@@ -2846,7 +3136,6 @@
         row.className = "admin-row";
 
         const accRole = normalizeRoleName(acc.role);
-        const isVip = accRole === "VIP Üye";
         const vipColor = resolveUserVipColor(acc.id, null, acc.vipColor);
 
         const left = document.createElement("div");
@@ -2872,6 +3161,25 @@
         actions.className = "admin-actions";
 
         if (accRole !== "Kurucu") {
+          const roleSelect = document.createElement("select");
+          roleSelect.className = "mini-btn";
+          ROLE_OPTIONS.filter((r) => r !== "Kurucu").forEach((rOpt) => {
+            if (getEffectiveRole() === "Yönetici" && rOpt === "Yönetici") return;
+            const opt = document.createElement("option");
+            opt.value = rOpt;
+            opt.textContent = rOpt;
+            if (rOpt === accRole) opt.selected = true;
+            roleSelect.appendChild(opt);
+          });
+          roleSelect.addEventListener("change", (e) => {
+            const nextRole = e.target.value;
+            applyOptimisticRoleChange(acc.id, nextRole);
+            socket.emit("admin-set-role", {
+              accountId: acc.id,
+              role: nextRole
+            });
+          });
+
           const muteBtn = document.createElement("button");
           muteBtn.className = "mini-btn";
           muteBtn.type = "button";
@@ -2888,39 +3196,84 @@
             socket.emit("admin-action", { action: "toggle-ban", accountId: acc.id });
           });
 
-          const vipBtn = document.createElement("button");
-          vipBtn.className = `mini-btn${isVip ? " vip-active" : ""}`;
-          vipBtn.type = "button";
-          vipBtn.textContent = isVip ? "VIP Al" : "VIP Üye Yap";
-          vipBtn.addEventListener("click", () => {
-            const targetRole = isVip ? "Misafir Üye" : "VIP Üye";
-            applyOptimisticRoleChange(acc.id, targetRole);
-            socket.emit("admin-set-role", {
-              accountId: acc.id,
-              role: targetRole
-            });
-          });
-
-          const roleBtn = document.createElement("button");
-          roleBtn.className = "mini-btn";
-          roleBtn.type = "button";
-          roleBtn.textContent = accRole === "Yönetici" ? "Üye Yap" : "Yönetici Yap";
-          roleBtn.addEventListener("click", () => {
-            const targetRole = accRole === "Yönetici" ? "Misafir Üye" : "Yönetici";
-            applyOptimisticRoleChange(acc.id, targetRole);
-            socket.emit("admin-set-role", {
-              accountId: acc.id,
-              role: targetRole
-            });
-          });
-
-          actions.append(vipBtn, roleBtn, muteBtn, banBtn);
+          actions.append(roleSelect, muteBtn, banBtn);
         }
 
         row.append(left, actions);
         adminAccountsList.appendChild(row);
       });
     }
+
+    /* ODA ARKA PLANI YÖNETİMİ OLAYLARI */
+    document.querySelectorAll("[data-room-bg-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-room-bg-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        draftRoomBg.preset = btn.dataset.roomBgPreset;
+        draftRoomBg.gradient = btn.dataset.bgValue || "";
+        if (draftRoomBg.preset === "default") {
+          draftRoomBg.color = "";
+          draftRoomBg.imageUrl = "";
+          adminBgImageInput.value = "";
+        }
+      });
+    });
+
+    adminBgColorInput.addEventListener("input", () => {
+      draftRoomBg.color = adminBgColorInput.value;
+      if (draftRoomBg.preset === "default") {
+        draftRoomBg.preset = "custom";
+      }
+    });
+
+    adminBgImageInput.addEventListener("input", () => {
+      draftRoomBg.imageUrl = adminBgImageInput.value.trim();
+    });
+
+    adminBgRoomSelect.addEventListener("change", () => {
+      loadRoomBgEditorForRoom(adminBgRoomSelect.value);
+    });
+
+    saveRoomBgBtn.addEventListener("click", () => {
+      if (!canFullAdmin()) return;
+      const targetRoom = adminBgRoomSelect.value || currentRoom;
+      const safeUrl = sanitizeImageUrl(adminBgImageInput.value);
+      const nextCfg = {
+        preset: draftRoomBg.preset,
+        color: HEX_COLOR_RE.test(adminBgColorInput.value) ? adminBgColorInput.value : "",
+        gradient: draftRoomBg.gradient,
+        imageUrl: safeUrl
+      };
+
+      roomBackgrounds[targetRoom] = nextCfg;
+      persistRoomBackgrounds();
+      if (targetRoom === currentRoom) {
+        applyRoomBackground(currentRoom);
+      }
+
+      socket.emit("admin-set-room-bg", {
+        room: targetRoom,
+        background: nextCfg
+      });
+      appendSystemMessage(`#${targetRoom} odasının arka planı güncellendi.`, currentRoom, true);
+    });
+
+    clearRoomBgBtn.addEventListener("click", () => {
+      if (!canFullAdmin()) return;
+      const targetRoom = adminBgRoomSelect.value || currentRoom;
+      delete roomBackgrounds[targetRoom];
+      persistRoomBackgrounds();
+      loadRoomBgEditorForRoom(targetRoom);
+      if (targetRoom === currentRoom) {
+        applyRoomBackground(currentRoom);
+      }
+
+      socket.emit("admin-set-room-bg", {
+        room: targetRoom,
+        background: null
+      });
+      appendSystemMessage(`#${targetRoom} odasının arka planı varsayılana döndürüldü.`, currentRoom, true);
+    });
 
     emojiPickerBar.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-emoji]");
@@ -3169,6 +3522,10 @@
     micMusicBroadcastBtn.addEventListener("click", toggleMicMusicBroadcast);
 
     musicSyncPlayBtn.addEventListener("click", () => {
+      if (!canBroadcastMusicDj()) {
+        appendSystemMessage("Müzik senkronu için DJ / Yayın yetkisi gerekir.", currentRoom, true);
+        return;
+      }
       const url = musicUrlInput.value.trim();
       if (!url) return;
       sharedAudioPlayer.src = url;
@@ -3182,6 +3539,10 @@
     });
 
     musicSyncPauseBtn.addEventListener("click", () => {
+      if (!canBroadcastMusicDj()) {
+        appendSystemMessage("Müzik senkronu için DJ / Yayın yetkisi gerekir.", currentRoom, true);
+        return;
+      }
       sharedAudioPlayer.pause();
       socket.emit("music-sync", {
         room: currentRoom,
@@ -3198,9 +3559,9 @@
 
     closeThemeBtn.addEventListener("click", () => themeModal.classList.add("hidden"));
 
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
+    document.querySelectorAll(".preset-btn[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".preset-btn[data-preset]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         applyTheme({
           preset: btn.dataset.preset,
@@ -3230,15 +3591,16 @@
         panelColor: panelColorInput.value
       };
       applyTheme(payload);
-      if (canManageSystem()) {
+      if (canFullAdmin()) {
         socket.emit("update-theme", payload);
       }
       themeModal.classList.add("hidden");
     });
 
     openAdminBtn.addEventListener("click", () => {
-      if (!canManageSystem()) return;
+      if (!canFullAdmin()) return;
       adminModal.classList.remove("hidden");
+      loadRoomBgEditorForRoom(currentRoom);
       renderAdminPanel(latestAdminData);
     });
 
@@ -3281,6 +3643,24 @@
       switchRoom("genel", "");
     });
 
+    socket.on("room-mute-state", ({ muted, room }) => {
+      if (currentUser) {
+        currentUser.muted = Boolean(muted);
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        if (muted && (micEnabled || isDjBroadcasting)) {
+          releaseMicrophone("Susturulduğun için mikrofonun kapatıldı.");
+        }
+        updateUserHeader();
+      }
+      appendSystemMessage(
+        muted
+          ? `#${room || currentRoom} odasında moderatör tarafından susturuldun.`
+          : `#${room || currentRoom} odasında susturulma kaldırıldı.`,
+        room || currentRoom,
+        true
+      );
+    });
+
     socket.on("room-error", ({ message }) => {
       appendSystemMessage(message || "Odaya girilemedi.", currentRoom, true);
     });
@@ -3302,10 +3682,20 @@
       const prevIds = new Set(onlineUsers.map((x) => x.id));
       onlineUsers = users || [];
       const selfEntry = onlineUsers.find((x) => x.id === socket.id);
-      if (selfEntry && currentUser && selfEntry.role && normalizeRoleName(selfEntry.role) !== normalizeRoleName(currentUser.role)) {
-        currentUser.role = normalizeRoleName(selfEntry.role);
-        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
-        updateUserHeader();
+      if (selfEntry && currentUser) {
+        let changed = false;
+        if (selfEntry.role && normalizeRoleName(selfEntry.role) !== normalizeRoleName(currentUser.role)) {
+          currentUser.role = normalizeRoleName(selfEntry.role);
+          changed = true;
+        }
+        if (typeof selfEntry.muted === "boolean" && selfEntry.muted !== Boolean(currentUser.muted)) {
+          currentUser.muted = selfEntry.muted;
+          changed = true;
+        }
+        if (changed) {
+          localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+          updateUserHeader();
+        }
       }
       const nextIds = new Set(onlineUsers.map((x) => x.id));
       prevIds.forEach((id) => {
@@ -3400,6 +3790,19 @@
 
     socket.on("theme-update", (settings) => applyTheme(settings));
 
+    socket.on("room-background-update", ({ room, background }) => {
+      if (!room) return;
+      if (background) {
+        roomBackgrounds[room] = background;
+      } else {
+        delete roomBackgrounds[room];
+      }
+      persistRoomBackgrounds();
+      if (room === currentRoom) {
+        applyRoomBackground(currentRoom);
+      }
+    });
+
     socket.on("vip-color-update", ({ accountId, socketId, color }) => {
       if (!HEX_COLOR_RE.test(color || "")) return;
       if (accountId) vipColorMap.set(accountId, color);
@@ -3436,6 +3839,7 @@
       })
       .catch(() => {});
 
+    applyRoomBackground(currentRoom);
     updateTalkDockUi();
     setMobileTab("chat");
 
